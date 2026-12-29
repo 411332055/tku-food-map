@@ -44,7 +44,7 @@ test("MPA file structure exists and obsolete SPA files removed", () => {
   }
 });
 
-test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=7", () => {
+test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=8", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
   assert.equal(manifest.start_url, "./index.html");
   assert.equal(manifest.scope, "./");
@@ -59,8 +59,8 @@ test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme s
       `Theme script must precede CSS in ${page}`
     );
     assert.match(html, /content="#e05a33"/, `theme-color mismatch in ${page}`);
-    assert.match(html, /css\/app\.css\?v=7/, `Missing ?v=7 on CSS in ${page}`);
-    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=7"/, `Missing ?v=7 module script in ${page}`);
+    assert.match(html, /css\/app\.css\?v=8/, `Missing ?v=8 on CSS in ${page}`);
+    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=8"/, `Missing ?v=8 module script in ${page}`);
 
     // Verify no duplicate IDs inside each page
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
@@ -71,7 +71,7 @@ test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme s
     const code = fs.readFileSync(path.join(ROOT, rel), "utf8");
     for (const m of code.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
       const spec = m[1];
-      assert.match(spec, /\?v=7$/, `Import missing ?v=7 in ${rel}: ${spec}`);
+      assert.match(spec, /\?v=8$/, `Import missing ?v=8 in ${rel}: ${spec}`);
       const target = path.resolve(path.dirname(path.join(ROOT, rel)), spec.split("?")[0]);
       assert.equal(fs.existsSync(target), true, `Broken import in ${rel}: ${spec}`);
     }
@@ -180,6 +180,10 @@ test("CSS safety and JS lifecycle hooks", () => {
   assert.match(exploreJs, /showModal\(\)/);
   assert.match(exploreJs, /isComposing/);
   assert.match(exploreJs, /pageshow/);
+
+  const mapJs = fs.readFileSync(path.join(ROOT, "js/pages/map.js"), "utf8");
+  assert.match(mapJs, /"text-font":\s*\["Noto Sans Regular"\]/);
+  assert.match(mapJs, /bindMapInteractions\(\)/);
 
   const mapHtml = fs.readFileSync(path.join(ROOT, "map.html"), "utf8");
   assert.match(mapHtml, /unpkg\.com\/maplibre-gl@5\.1\.0\/dist\/maplibre-gl\.css/);

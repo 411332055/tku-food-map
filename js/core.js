@@ -1,4 +1,4 @@
-import { DATA_META, SEED } from "./shops-data.js?v=7";
+import { DATA_META, SEED } from "./shops-data.js?v=8";
 
 export { DATA_META, SEED };
 

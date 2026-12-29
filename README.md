@@ -11,6 +11,8 @@
 ### 更新店家資料
 ```powershell
 node scripts/fetch-osm-shops.mjs
+# 選填：若你有 Google Maps Places API Key，可批次補齊官方價位
+# $env:GOOGLE_MAPS_API_KEY="..."; node scripts/fetch-google-prices.mjs
 node --test tests/smoke.test.mjs
 ```
 

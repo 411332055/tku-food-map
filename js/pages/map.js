@@ -9,10 +9,10 @@ import {
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=7";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=7";
-import { initLayout } from "../layout.js?v=7";
-import { getTheme, loadStore, subscribeStore, subscribeTheme } from "../store.js?v=7";
+} from "../core.js?v=8";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=8";
+import { initLayout } from "../layout.js?v=8";
+import { getTheme, loadStore, subscribeStore, subscribeTheme } from "../store.js?v=8";
 
 const $ = (id) => document.getElementById(id);
 
@@ -129,7 +129,9 @@ function addShopLayers(geojson, theme) {
     filter: ["has", "point_count"],
     layout: {
       "text-field": ["get", "point_count_abbreviated"],
+      "text-font": ["Noto Sans Regular"],
       "text-size": 12.5,
+      "text-allow-overlap": true,
     },
     paint: {
       "text-color": "#ffffff",
@@ -143,7 +145,7 @@ function addShopLayers(geojson, theme) {
     filter: ["!", ["has", "point_count"]],
     paint: {
       "circle-color": accent,
-      "circle-radius": 8,
+      "circle-radius": 9,
       "circle-stroke-width": 2.5,
       "circle-stroke-color": stroke,
     },
@@ -157,6 +159,7 @@ function addShopLayers(geojson, theme) {
     filter: ["!", ["has", "point_count"]],
     layout: {
       "text-field": ["get", "name"],
+      "text-font": ["Noto Sans Regular"],
       "text-size": 11.5,
       "text-offset": [0, 1.35],
       "text-anchor": "top",
@@ -168,7 +171,9 @@ function addShopLayers(geojson, theme) {
       "text-halo-width": 2,
     },
   });
+}
 
+function bindMapInteractions() {
   map.on("click", "clusters", async (e) => {
     const feat = map.queryRenderedFeatures(e.point, { layers: ["clusters"] })[0];
     if (!feat) return;
@@ -236,10 +241,14 @@ function init() {
       attributionControl: { compact: true },
     });
     map.addControl(new window.maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    bindMapInteractions();
 
     map.on("load", () => {
       addShopLayers(geojson, theme);
     });
+    if (map.isStyleLoaded()) {
+      addShopLayers(geojson, theme);
+    }
     map.on("error", () => {
       if (!map || !map.getSource(SOURCE_ID)) return;
     });

@@ -12,10 +12,10 @@ import {
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=7";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=7";
-import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=7";
-import { loadStore, mutateStore, subscribeStore } from "../store.js?v=7";
+} from "../core.js?v=8";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=8";
+import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=8";
+import { loadStore, mutateStore, subscribeStore } from "../store.js?v=8";
 
 const $ = (id) => document.getElementById(id);
 

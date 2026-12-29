@@ -1,4 +1,4 @@
-import { SCHEMA_VERSION, STORAGE_KEY, THEME_KEY } from "./core.js?v=7";
+import { SCHEMA_VERSION, STORAGE_KEY, THEME_KEY } from "./core.js?v=8";
 
 let memoryStore = { version: SCHEMA_VERSION, mine: [], ratings: {}, prices: {}, hidden: [] };
 let storageAvailable = true;
