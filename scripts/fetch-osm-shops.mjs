@@ -1,0 +1,209 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const TKU_LAT = 25.1745;
+const TKU_LNG = 121.4488;
+const RADIUS_M = 2000;
+
+const ZONE_CENTERS = [
+  { id: "campus", lat: 25.1745, lng: 121.4488 },
+  { id: "dxc", lat: 25.1766, lng: 121.4508 },
+  { id: "dtl", lat: 25.1738, lng: 121.4526 },
+  { id: "sy", lat: 25.1758, lng: 121.4452 },
+  { id: "xf", lat: 25.1714, lng: 121.4492 },
+  { id: "yz", lat: 25.1704, lng: 121.4449 },
+  { id: "bx", lat: 25.1778, lng: 121.4482 },
+  { id: "old", lat: 25.1686, lng: 121.4446 },
+];
+
+function haversineM(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+function assignArea(street, lat, lng) {
+  const s = String(street || "");
+  if (s.includes("大忠街") || s.includes("大學城")) return "dxc";
+  if (s.includes("大田寮") || s.includes("中正東路二段")) return "dtl";
+  if (s.includes("水源街")) return "sy";
+  if (s.includes("學府路")) return "xf";
+  if (s.includes("英專路")) return "yz";
+  if (s.includes("北新路")) {
+    return lat < 25.1768 && lng > 121.4496 ? "dxc" : "bx";
+  }
+  if (
+    s.includes("中正路") ||
+    s.includes("公明街") ||
+    s.includes("清水街") ||
+    s.includes("博愛街") ||
+    s.includes("中山路") ||
+    s.includes("中正東路") ||
+    s.includes("仁愛街")
+  ) {
+    return "old";
+  }
+
+  let best = "campus";
+  let bestDist = Infinity;
+  for (const z of ZONE_CENTERS) {
+    const d = haversineM(lat, lng, z.lat, z.lng);
+    if (d < bestDist) {
+      bestDist = d;
+      best = z.id;
+    }
+  }
+  return best;
+}
+
+function mapType(tags) {
+  const name = String(tags.name || "");
+  const amenity = String(tags.amenity || "");
+  const cuisine = String(tags.cuisine || "").toLowerCase();
+
+  if (tags["diet:vegetarian"] === "only" || tags["diet:vegan"] === "only" || /素食|蔬食/.test(name)) return "素食";
+  if (amenity === "bubble_tea" || /bubble_tea|tea|coffee/.test(cuisine) || /茶|飲|咖啡|星巴克|CoCo|50嵐|可不可|清心|迷客夏|路易莎|多那之|Coffee|Cafe|Café/i.test(name)) return "飲料";
+  if (amenity === "ice_cream" || /ice_cream|dessert|donut|cake|bakery/.test(cuisine) || /冰|豆花|甜品|甜點|蛋糕|Donut|挫冰|剉冰|雪花冰|霜淇淋/i.test(name)) return "甜品/冰品";
+  if (/燒臘|烤鴨|叉燒|油雞/.test(name)) return "燒臘";
+  if (/火鍋|涮涮鍋|臭臭鍋|麻辣鍋|小火鍋|鍋物|薑母鴨|羊肉爐/.test(name) || /hotpot/.test(cuisine)) return "火鍋";
+  if (/燒烤|炭烤|串燒|居酒屋|鹽酥雞|鹹酥雞|鹹水雞|滷味|炸雞|宵夜/.test(name) || /barbecue|bbq/.test(cuisine)) return "炭烤/宵夜";
+  if (/breakfast|burger|sandwich|pizza|fast_food/.test(cuisine) || /早點|早餐|豆漿|漢堡|摩斯|麥當勞|肯德基|Subway|美而美|吐司|捲餅|蛋餅/i.test(name) || amenity === "fast_food") return "早餐/速食";
+  if (/便當|自助餐|排骨|雞腿|快餐|飯包|池上|悟饕|滷肉飯|魯肉飯|丼|咖哩|Curry|炒飯/i.test(name) || /curry/.test(cuisine)) return "便當/自助餐";
+  if (/麵|餃子|水餃|蒸餃|拉麵|烏龍|米粉|河粉|抄手|雲吞|義大利麵|pasta|noodle|ramen/i.test(name) || /noodle|ramen|pasta|dumpling/.test(cuisine)) return "麵食/水餃";
+  if (/小吃|臭豆腐|阿給|魚丸|肉圓|水煎包|生煎包|胡椒餅|潤餅|蔥抓餅|蚵仔|麵線|關東煮|涼麵|雞排|章魚燒|紅豆餅/.test(name)) return "小吃";
+  if (amenity === "cafe") return "飲料";
+  return "其他";
+}
+
+function mapTags(tags) {
+  const out = [];
+  if (
+    tags["diet:vegetarian"] === "yes" ||
+    tags["diet:vegetarian"] === "only" ||
+    tags["diet:vegan"] === "yes" ||
+    tags["diet:vegan"] === "only" ||
+    /素食|蔬食/.test(tags.name || "")
+  ) {
+    out.push("素食可");
+  }
+  if (tags["diet:lactose_free"] === "yes" || tags["diet:vegan"] === "only") {
+    out.push("無奶製品");
+  }
+  const oh = String(tags.opening_hours || "");
+  if (/22:|23:|00:|01:|02:|24\/7/.test(oh) || /宵夜|串燒|居酒屋|鹽酥雞|永和豆漿/.test(tags.name || "")) {
+    out.push("宵夜");
+  }
+  return out;
+}
+
+async function main() {
+  const query = `[out:json][timeout:45];(node["amenity"~"^(restaurant|fast_food|cafe|ice_cream|food_court|bubble_tea)$"](around:${RADIUS_M},${TKU_LAT},${TKU_LNG});way["amenity"~"^(restaurant|fast_food|cafe|ice_cream|food_court|bubble_tea)$"](around:${RADIUS_M},${TKU_LAT},${TKU_LNG}););out center tags;`;
+  const res = await fetch("https://overpass-api.de/api/interpreter", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "tku-food-map/1.0 (https://github.com/411332055/tku-food-map)",
+    },
+    body: "data=" + encodeURIComponent(query),
+  });
+  if (!res.ok) throw new Error(`Overpass HTTP ${res.status}`);
+  const data = await res.json();
+
+  const byKey = new Map();
+  for (const el of data.elements || []) {
+    const t = el.tags || {};
+    const name = String(t.name || "").trim();
+    if (!name || name.length > 30) continue;
+    const lat = Number(el.lat ?? el.center?.lat);
+    const lng = Number(el.lon ?? el.center?.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+
+    const distM = haversineM(TKU_LAT, TKU_LNG, lat, lng);
+    if (distM > RADIUS_M) continue;
+
+    const street = String(t["addr:street"] || "").trim();
+    const rawHouse = String(t["addr:housenumber"] || "").trim();
+    const house = rawHouse && /[0-9]$/.test(rawHouse) ? `${rawHouse}號` : rawHouse;
+    const addr = street ? `${street}${house}` : "";
+    const area = assignArea(street, lat, lng);
+    const openingHours = String(t.opening_hours || "").trim();
+
+    const noteParts = [];
+    if (addr) noteParts.push(addr);
+    noteParts.push(`距校約 ${distM}m`);
+    if (openingHours) noteParts.push(`營業 ${openingHours.slice(0, 32)}`);
+
+    const rec = {
+      id: `osm${el.type[0]}${el.id}`,
+      name,
+      area,
+      type: mapType(t),
+      price: "",
+      tags: mapTags(t),
+      note: noteParts.join(" · ").slice(0, 80),
+      addr,
+      lat: Number(lat.toFixed(6)),
+      lng: Number(lng.toFixed(6)),
+      distM,
+      src: "OpenStreetMap",
+      seed: true,
+      rating: 0,
+      t: 0,
+    };
+
+    const key = `${name.toLowerCase()}::${area}`;
+    const prev = byKey.get(key);
+    if (!prev || (rec.addr && !prev.addr) || (rec.distM < prev.distM && Boolean(rec.addr) === Boolean(prev.addr))) {
+      byKey.set(key, rec);
+    }
+  }
+
+  // Sort by distance from TKU campus; prioritize entries with real addresses
+  const all = Array.from(byKey.values()).sort((a, b) => {
+    const aNear = a.distM <= 1200 ? 0 : 1;
+    const bNear = b.distM <= 1200 ? 0 : 1;
+    if (aNear !== bNear) return aNear - bNear;
+    const aAddr = a.addr ? 0 : 1;
+    const bAddr = b.addr ? 0 : 1;
+    if (aAddr !== bAddr) return aAddr - bAddr;
+    return a.distM - b.distM;
+  });
+
+  const summary = {};
+  for (const r of all) summary[r.area] = (summary[r.area] || 0) + 1;
+  console.log("TOTAL_CLEAN:", all.length);
+  console.log("BY_AREA:", summary);
+  console.log("WITH_ADDR:", all.filter((x) => x.addr).length);
+  console.log("CLOSEST_15:");
+  for (const r of all.slice(0, 15)) {
+    console.log(`  [${r.area}] ${r.name} | ${r.type} | ${r.addr || "(無門牌)"} | ${r.distM}m`);
+  }
+
+  const outJs = `// Generated from OpenStreetMap Overpass API ((c) OpenStreetMap contributors, ODbL)\nexport const DATA_META = ${JSON.stringify(
+    {
+      source: "OpenStreetMap",
+      license: "ODbL",
+      center: [TKU_LAT, TKU_LNG],
+      radiusM: RADIUS_M,
+      fetchedAt: new Date().toISOString().slice(0, 10),
+      count: all.length,
+    },
+    null,
+    2
+  )};\n\nexport const SEED = ${JSON.stringify(all, null, 2)};\n`;
+
+  fs.writeFileSync(path.join(ROOT, "js", "shops-data.js"), outJs, "utf8");
+  console.log("WROTE js/shops-data.js");
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

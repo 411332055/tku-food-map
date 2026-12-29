@@ -9,10 +9,10 @@ import {
   esc,
   newShopId,
   validateImportPayload,
-} from "../core.js?v=5";
-import { getUiIcon } from "../icons.js?v=5";
-import { initLayout } from "../layout.js?v=5";
-import { loadStore, mutateStore, subscribeStore } from "../store.js?v=5";
+} from "../core.js?v=6";
+import { getUiIcon } from "../icons.js?v=6";
+import { initLayout } from "../layout.js?v=6";
+import { loadStore, mutateStore, subscribeStore } from "../store.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const selectedTags = new Set();

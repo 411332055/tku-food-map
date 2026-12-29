@@ -5,10 +5,10 @@ import {
   esc,
   findShopById,
   safeReturnUrl,
-} from "../core.js?v=5";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=5";
-import { initLayout } from "../layout.js?v=5";
-import { loadStore, mutateStore, subscribeStore } from "../store.js?v=5";
+} from "../core.js?v=6";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=6";
+import { initLayout } from "../layout.js?v=6";
+import { loadStore, mutateStore, subscribeStore } from "../store.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -38,9 +38,9 @@ function render() {
   }
 
   document.title = `${shop.name} — 淡江美食地圖`;
-  const mapsUrl = buildMapsUrl(shop.name, shop.area);
+  const mapsUrl = buildMapsUrl(shop.name, shop.area, shop.addr || "");
   const isLocalOnly = !shop.seed;
-  const srcLabel = shop.seed ? shop.src || "淡江時報" : "僅儲存在此裝置";
+  const srcLabel = shop.seed ? shop.src || "OpenStreetMap" : "僅儲存在此裝置";
 
   const hiddenBanner =
     status === "hidden"
