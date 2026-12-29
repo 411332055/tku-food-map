@@ -23,6 +23,7 @@ import { TYPE_ICONS, UI_ICONS, getTypeIcon, getUiIcon } from "../js/icons.js";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HTML_PAGES = ["index.html", "map.html", "draw.html", "add.html", "shop.html"];
 const JS_FILES = [
+  "js/shops-data.js",
   "js/core.js",
   "js/icons.js",
   "js/store.js",
@@ -43,7 +44,7 @@ test("MPA file structure exists and obsolete SPA files removed", () => {
   }
 });
 
-test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=5", () => {
+test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=6", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
   assert.equal(manifest.start_url, "./index.html");
   assert.equal(manifest.scope, "./");
@@ -58,8 +59,8 @@ test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme s
       `Theme script must precede CSS in ${page}`
     );
     assert.match(html, /content="#e05a33"/, `theme-color mismatch in ${page}`);
-    assert.match(html, /css\/app\.css\?v=5/, `Missing ?v=5 on CSS in ${page}`);
-    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=5"/, `Missing ?v=5 module script in ${page}`);
+    assert.match(html, /css\/app\.css\?v=6/, `Missing ?v=6 on CSS in ${page}`);
+    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=6"/, `Missing ?v=6 module script in ${page}`);
 
     // Verify no duplicate IDs inside each page
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
@@ -70,7 +71,7 @@ test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme s
     const code = fs.readFileSync(path.join(ROOT, rel), "utf8");
     for (const m of code.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
       const spec = m[1];
-      assert.match(spec, /\?v=5$/, `Import missing ?v=5 in ${rel}: ${spec}`);
+      assert.match(spec, /\?v=6$/, `Import missing ?v=6 in ${rel}: ${spec}`);
       const target = path.resolve(path.dirname(path.join(ROOT, rel)), spec.split("?")[0]);
       assert.equal(fs.existsSync(target), true, `Broken import in ${rel}: ${spec}`);
     }
@@ -121,11 +122,24 @@ test("core logic: escaping, URL filters, safeReturnUrl, IDs, coordinates, shop l
   assert.equal(safeReturnUrl("//evil.com/x"), "./index.html");
   assert.equal(safeReturnUrl("./map.html?area=dxc"), "./map.html?area=dxc");
 
-  const st = { mine: [{ id: "m1", name: "MyShop", area: "dxc", type: "小吃", rating: 5, seed: false }], ratings: { seed0: 4 }, hidden: ["seed1"] };
-  assert.equal(findShopById(st, "seed0").status, "found");
-  assert.equal(findShopById(st, "seed1").status, "hidden");
+  const st = {
+    mine: [{ id: "m1", name: "MyShop", area: "dxc", type: "小吃", rating: 5, seed: false }],
+    ratings: { [SEED[0].id]: 4 },
+    hidden: [SEED[1].id],
+  };
+  assert.equal(findShopById(st, SEED[0].id).status, "found");
+  assert.equal(findShopById(st, SEED[1].id).status, "hidden");
   assert.equal(findShopById(st, "nope").status, "missing");
-  assert.ok(filterShops(allShops(st), { query: "臭豆腐" }).length >= 1);
+  assert.ok(SEED.length >= 200, `Expected real OSM dataset (>=200), got ${SEED.length}`);
+  const validAreas = new Set(AREAS.map((a) => a.id));
+  const validTypes = new Set(TYPE_LIST);
+  for (const s of SEED) {
+    assert.ok(s.name && s.name.trim().length > 0);
+    assert.ok(validAreas.has(s.area), `Invalid area: ${s.area}`);
+    assert.ok(validTypes.has(s.type), `Invalid type: ${s.type}`);
+    assert.ok(s.distM <= 2000, `Out of 2km range: ${s.name} (${s.distM}m)`);
+  }
+  assert.ok(filterShops(allShops(st), { query: "小李川菜" }).length >= 1);
 });
 
 test("validateImportPayload enforces strict schema", () => {
@@ -134,15 +148,15 @@ test("validateImportPayload enforces strict schema", () => {
   const res = validateImportPayload(
     JSON.stringify({
       mine: [{ id: "m1", name: "測試", area: "dxc", type: "小吃", tags: ["宵夜"], rating: 4 }],
-      ratings: { seed0: 5, __proto__: 99 },
-      hidden: ["seed2", "bad"],
+      ratings: { seed0: 5, osmn123456: 4, __proto__: 99 },
+      hidden: ["seed2", "osmn789", "bad id!"],
     })
   );
   assert.equal(res.ok, true);
   if (res.ok) {
     assert.equal(res.data.mine.length, 1);
-    assert.deepEqual(res.data.ratings, { seed0: 5 });
-    assert.deepEqual(res.data.hidden, ["seed2"]);
+    assert.deepEqual(res.data.ratings, { seed0: 5, osmn123456: 4 });
+    assert.deepEqual(res.data.hidden, ["seed2", "osmn789"]);
   }
 });
 

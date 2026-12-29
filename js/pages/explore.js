@@ -12,16 +12,17 @@ import {
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=5";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=5";
-import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=5";
-import { loadStore, mutateStore, subscribeStore } from "../store.js?v=5";
+} from "../core.js?v=6";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=6";
+import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=6";
+import { loadStore, mutateStore, subscribeStore } from "../store.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 
 let filters = parseFiltersFromSearch(location.search);
 let isComposing = false;
 let searchDebounceId = null;
+let renderLimit = 60;
 
 function syncUrl() {
   const qs = filtersToSearchParams(filters).toString();
@@ -112,7 +113,8 @@ function renderActiveBar() {
 
 function clearFilters() {
   if (searchDebounceId) clearTimeout(searchDebounceId);
-  filters = { area: "", type: "", price: "", tags: [], query: "", sort: "area" };
+  filters = { area: "", type: "", price: "", tags: [], query: "", sort: "dist" };
+  renderLimit = 60;
   syncUrl();
   syncFilterControlsUI();
   render();
@@ -147,32 +149,47 @@ function render() {
     return;
   }
 
-  $("list").innerHTML = list
-    .map((x) => {
-      const detailHref = `./shop.html?id=${encodeURIComponent(x.id)}&from=${fromParam}`;
-      const mapsUrl = buildMapsUrl(x.name, x.area);
-      const srcLabel = x.seed ? x.src || "淡江時報" : "我新增的";
-      return `
-      <article class="shop-card">
-        <a class="shop-card-link" href="${esc(detailHref)}">
-          <div class="shop-top">
-            <div class="badge ${badgeToneClass(x.type)}">${getTypeIcon(x.type)}</div>
-            <div class="shop-title-wrap">
-              <h3>${esc(x.name)}</h3>
-              <div class="meta">${esc(areaName(x.area))} · ${esc(x.type)}</div>
+  const visible = list.slice(0, renderLimit);
+  const remaining = list.length - visible.length;
+
+  $("list").innerHTML =
+    visible
+      .map((x) => {
+        const detailHref = `./shop.html?id=${encodeURIComponent(x.id)}&from=${fromParam}`;
+        const mapsUrl = buildMapsUrl(x.name, x.area, x.addr || "");
+        const srcLabel = x.seed ? x.src || "OpenStreetMap" : "我新增的";
+        return `
+        <article class="shop-card">
+          <a class="shop-card-link" href="${esc(detailHref)}">
+            <div class="shop-top">
+              <div class="badge ${badgeToneClass(x.type)}">${getTypeIcon(x.type)}</div>
+              <div class="shop-title-wrap">
+                <h3>${esc(x.name)}</h3>
+                <div class="meta">${esc(areaName(x.area))} · ${esc(x.type)}</div>
+              </div>
+              ${x.price ? `<span class="price-pill">${esc(x.price)}</span>` : ""}
             </div>
-            ${x.price ? `<span class="price-pill">${esc(x.price)}</span>` : ""}
+            ${x.note ? `<div class="note">${esc(x.note)}</div>` : ""}
+            <div class="tags">${(x.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}<span class="tag src">${esc(srcLabel)}</span></div>
+          </a>
+          <div class="card-foot">
+            ${renderStars(x.rating, x.id)}
+            <a class="btn btn-soft" style="padding:4px 10px;font-size:11.5px;border-radius:999px" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">${getUiIcon("external")}<span>地圖</span></a>
           </div>
-          ${x.note ? `<div class="note">${esc(x.note)}</div>` : ""}
-          <div class="tags">${(x.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}<span class="tag src">${esc(srcLabel)}</span></div>
-        </a>
-        <div class="card-foot">
-          ${renderStars(x.rating, x.id)}
-          <a class="btn btn-soft" style="padding:4px 10px;font-size:11.5px;border-radius:999px" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">${getUiIcon("external")}<span>地圖</span></a>
-        </div>
-      </article>`;
-    })
-    .join("");
+        </article>`;
+      })
+      .join("") +
+    (remaining > 0
+      ? `<div style="grid-column:1 / -1;text-align:center;padding:8px 0"><button id="loadMoreBtn" type="button" class="btn">顯示更多店家（還有 ${remaining} 間）</button></div>`
+      : "");
+
+  const loadMore = $("loadMoreBtn");
+  if (loadMore) {
+    loadMore.addEventListener("click", () => {
+      renderLimit += 60;
+      render();
+    });
+  }
 }
 
 function mountFilterControlsByViewport() {

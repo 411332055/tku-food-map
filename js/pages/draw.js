@@ -8,10 +8,10 @@ import {
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=5";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=5";
-import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=5";
-import { loadStore, subscribeStore } from "../store.js?v=5";
+} from "../core.js?v=6";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=6";
+import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=6";
+import { loadStore, subscribeStore } from "../store.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 
@@ -51,7 +51,7 @@ function renderIdle() {
 function renderPick(x) {
   const qs = filtersToSearchParams(filters).toString();
   const fromParam = encodeURIComponent(qs ? `./draw.html?${qs}` : "./draw.html");
-  const mapsUrl = buildMapsUrl(x.name, x.area);
+  const mapsUrl = buildMapsUrl(x.name, x.area, x.addr || "");
   $("resultBox").innerHTML = `
     <div class="result-badge ${badgeToneClass(x.type)}">${getTypeIcon(x.type).replace('class="ico"', 'class="ico ico-xl"')}</div>
     <h2>${esc(x.name)}</h2>

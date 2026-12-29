@@ -8,10 +8,10 @@ import {
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=5";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=5";
-import { initLayout } from "../layout.js?v=5";
-import { loadStore, subscribeStore } from "../store.js?v=5";
+} from "../core.js?v=6";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=6";
+import { initLayout } from "../layout.js?v=6";
+import { loadStore, subscribeStore } from "../store.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 
@@ -40,10 +40,8 @@ function renderMap() {
       <path d="M0 264 Q80 246 165 268 T320 272 T420 258 V296 H0Z" fill="var(--map-river)"/>
       <path d="M165 280 Q198 274 232 280 M280 284 Q314 278 348 284" fill="none" stroke="var(--map-wave)" stroke-width="1.6" stroke-linecap="round"/>
       <text x="358" y="287" font-size="9" fill="var(--muted)" font-weight="600">淡水河 →</text>
-      <path d="M96 100 L198 146 L282 82 M198 146 L344 152 M198 146 L244 214 L348 224 M198 146 Q158 182 122 216 L66 258" stroke="var(--map-road-edge)" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M96 100 L198 146 L282 82 M198 146 L344 152 M198 146 L244 214 L348 224 M198 146 Q158 182 122 216 L66 258" stroke="var(--map-road)" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="24" y="246" width="68" height="22" rx="11" fill="var(--accent)"/>
-      <text x="58" y="260.5" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="700">捷運淡水站</text>
+      <path d="M96 100 L198 146 L282 82 M198 146 L344 152 M198 146 L244 214 L348 224 M198 146 Q158 182 134 208 L58 252" stroke="var(--map-road-edge)" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M96 100 L198 146 L282 82 M198 146 L344 152 M198 146 L244 214 L348 224 M198 146 Q158 182 134 208 L58 252" stroke="var(--map-road)" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     </g>`;
 
   for (const a of AREAS) {

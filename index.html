@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/app.css?v=5">
+<link rel="stylesheet" href="./css/app.css?v=6">
 </head>
 <body>
 <header id="appHeader" class="app-header"></header>
@@ -26,7 +26,7 @@
         <label class="field">區域<select id="fArea"></select></label>
         <label class="field">類型<select id="fType"></select></label>
         <label class="field">價位<select id="fPrice"><option value="">不限</option><option>平價</option><option>中等</option><option>偏高</option></select></label>
-        <label class="field">排序<select id="fSort"><option value="area">依區域</option><option value="rating">評分高→低</option><option value="new">最新加入</option></select></label>
+        <label class="field">排序<select id="fSort"><option value="dist">距校近→遠</option><option value="area">依區域</option><option value="rating">評分高→低</option><option value="new">最新加入</option></select></label>
         <div>
           <div class="field" style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px">飲食標籤</div>
           <div id="fTags" class="chips"></div>
@@ -78,6 +78,6 @@
 </dialog>
 
 <nav id="bottomNav" class="bottom-nav" aria-label="底部導覽"></nav>
-<script type="module" src="./js/pages/explore.js?v=5"></script>
+<script type="module" src="./js/pages/explore.js?v=6"></script>
 </body>
 </html>
