@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#D9572B">
-<title>淡江周邊美食地圖 — 淡水山城食堂誌</title>
+<meta name="theme-color" content="#E05A33">
+<title>淡江美食地圖</title>
 <script>
 (function(){try{var t=localStorage.getItem("tku-food-map-theme");if(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}})();
 </script>
@@ -12,23 +12,19 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css?v=3">
 </head>
 <body>
 <header class="masthead">
   <div class="brand-row">
-    <img class="brand-logo" src="./icon.svg" alt="淡江周邊美食地圖圖標">
+    <img class="brand-logo" src="./icon.svg" alt="淡江美食地圖">
     <div class="brand-copy">
-      <div class="kicker">TAMSUI FOOD ATLAS · 淡水山城食堂誌</div>
-      <h1>淡江周邊<span>美食地圖</span></h1>
-      <p>校園 2 km 美食探索 · 手繪分區地圖 · 選不出來就抽一間</p>
+      <h1>淡江<span>美食地圖</span></h1>
+      <p id="heroSub">校園 2 km · 32 間食堂精選</p>
     </div>
   </div>
-  <div class="header-actions">
-    <span id="heroCountPill" class="hero-pill">32 間精選</span>
-    <button id="themeBtn" class="theme-btn" type="button" aria-label="切換深淺色主題"></button>
-  </div>
+  <button id="themeBtn" class="theme-btn" type="button" aria-label="切換深淺色主題"></button>
 </header>
 
 <main class="shell">
@@ -42,12 +38,8 @@
     <div class="atlas-grid">
       <aside class="atlas-side" aria-label="地圖與篩選面板">
         <div class="card map-card">
-          <div class="map-head">
-            <span class="section-eyebrow">校園周邊分區示意圖</span>
-            <span class="map-legend">圓點數字 = 符合篩選</span>
-          </div>
           <div class="map-wrap">
-            <svg id="map" viewBox="0 0 420 300" aria-label="淡江大學周邊美食區域示意圖"></svg>
+            <svg id="map" viewBox="0 0 420 296" aria-label="淡江大學周邊美食區域示意圖"></svg>
           </div>
           <div class="area-pills-wrap">
             <div id="areaPills" class="area-pills" role="group" aria-label="快速切換區域"></div>
@@ -58,7 +50,7 @@
           <div class="search-row">
             <div class="search-box">
               <span id="searchIconSlot"></span>
-              <input id="fSearch" type="search" maxlength="40" placeholder="搜尋店名、菜色或備註（例：臭豆腐、宵夜）" aria-label="搜尋店家">
+              <input id="fSearch" type="search" maxlength="40" placeholder="搜尋店名、菜色、宵夜…" aria-label="搜尋店家">
             </div>
             <button id="resetFiltersBtn" class="btn-ghost hidden" type="button"></button>
           </div>
@@ -66,7 +58,7 @@
             <label>區域<select id="fArea"></select></label>
             <label>類型<select id="fType"></select></label>
             <label>價位<select id="fPrice"><option value="">不限</option><option>平價</option><option>中等</option><option>偏高</option></select></label>
-            <label>排序<select id="fSort"><option value="area">依區域</option><option value="rating">我的評分高→低</option><option value="new">最新加入</option></select></label>
+            <label>排序<select id="fSort"><option value="area">依區域</option><option value="rating">評分高→低</option><option value="new">最新加入</option></select></label>
           </div>
           <div class="chk" id="fTags"></div>
         </div>
@@ -84,7 +76,7 @@
 
   <section id="p-draw" class="panel">
     <div class="draw-stage card">
-      <div class="stage-eyebrow">TODAY'S PICK · 今日餐桌靈感</div>
+      <div class="stage-eyebrow">TODAY'S PICK</div>
       <div class="count" id="drawInfo"></div>
       <div class="result" id="drawRes"></div>
       <div class="draw-cta-wrap">
@@ -115,8 +107,8 @@
 
       <div class="side-stack">
         <div class="card">
-          <h2 class="card-title">資料備份與還原（JSON）</h2>
-          <div class="foot">可匯出自己新增的店家、評分與隱藏清單，換手機或清除快取後再匯入還原。</div>
+          <h2 class="card-title">備份與還原</h2>
+          <div class="foot">匯出自己的店家、評分與隱藏清單（JSON），換裝置時可隨時還原。</div>
           <div class="backup-row">
             <button id="exportBtn" class="btn-ghost" type="button"></button>
             <button id="importBtn" class="btn-ghost" type="button"></button>
@@ -127,14 +119,12 @@
         </div>
 
         <div class="card foot">
-          <strong>資料與來源說明</strong><br>
-          資料只保存於目前瀏覽器的 <code>localStorage</code>。<br>
-          內建店家整理自《淡江時報》新生特刊與淡江校園周邊 2 km 精選店家，營業狀態與價格可能異動，出發前可點卡片「Google 地圖」確認最新資訊。
+          資料僅存於瀏覽器 <code>localStorage</code>。內建店家整理自《淡江時報》與淡江周邊 2 km 精選店家，出發前可點「Google 地圖」確認最新營業狀態。
         </div>
       </div>
     </div>
   </section>
 </main>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=3"></script>
 </body>
 </html>

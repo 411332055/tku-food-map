@@ -70,7 +70,8 @@ function stopSpin() {
 
 function applyThemeButton() {
   const isDark = document.documentElement.dataset.theme === "dark";
-  $("themeBtn").innerHTML = `${getUiIcon(isDark ? "sun" : "moon")}<span>${isDark ? "暖和紙" : "暖炭夜讀"}</span>`;
+  $("themeBtn").innerHTML = getUiIcon(isDark ? "sun" : "moon");
+  $("themeBtn").setAttribute("aria-label", isDark ? "切換為淺色主題" : "切換為深色主題");
 }
 
 function toggleTheme() {
@@ -175,56 +176,54 @@ function drawMap(shops, filters) {
   const sel = filters.area;
   const cnt = areaCounts(shops, filters);
 
-  // Scale slightly to fill 420x300 editorial canvas
-  const pinCoords = AREAS.map((a) => ({ ...a, cx: a.x + 10, cy: a.y + 4 }));
+  // Hand-tuned clean neighborhood positions (no label collisions)
+  const nodes = [
+    { id: "campus", label: "松濤館", x: 192, y: 142 },
+    { id: "dxc", label: "大學城", x: 278, y: 80 },
+    { id: "dtl", label: "大田寮", x: 344, y: 150 },
+    { id: "sy", label: "水源街", x: 96, y: 98 },
+    { id: "xf", label: "學府路", x: 242, y: 214 },
+    { id: "yz", label: "英專路", x: 120, y: 218 },
+    { id: "bx", label: "北新路", x: 348, y: 226 },
+  ];
 
   let s = `
     <g aria-hidden="true" pointer-events="none">
-      <rect x="0" y="0" width="420" height="300" rx="14" fill="var(--map-bg)"/>
-      <!-- Subtle mountain contours -->
-      <path d="M-10 72 Q90 36 190 58 T430 42" fill="none" stroke="var(--map-contour)" stroke-width="1.2" stroke-dasharray="3 4"/>
-      <path d="M-10 120 Q120 74 250 96 T430 78" fill="none" stroke="var(--map-contour)" stroke-width="1.1" opacity="0.65"/>
-      <path d="M-10 185 Q140 155 290 175 T430 148" fill="none" stroke="var(--map-contour)" stroke-width="1" stroke-dasharray="2 5" opacity="0.55"/>
-      <!-- Tamsui River & ripples -->
-      <path d="M0 268 Q70 248 145 272 T290 278 T420 264 V300 H0Z" fill="var(--map-river)"/>
-      <path d="M180 282 Q210 277 240 282 M265 286 Q295 281 325 286 M85 286 Q110 282 135 286" fill="none" stroke="var(--map-wave)" stroke-width="1.4" stroke-linecap="round"/>
-      <text x="330" y="291" font-size="9.5" fill="var(--muted)" font-weight="500">淡水河 →</text>
-      <!-- Dual-layer street network -->
-      <path d="M106 114 L188 154 L272 96 M188 154 L332 162 M188 154 L242 226 L348 246 M188 154 Q158 192 120 236 L68 264" stroke="var(--map-road-case)" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M106 114 L188 154 L272 96 M188 154 L332 162 M188 154 L242 226 L348 246 M188 154 Q158 192 120 236 L68 264" stroke="var(--map-road)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- Campus area & palace-lantern silhouette -->
-      <rect x="136" y="102" width="118" height="86" rx="20" fill="var(--map-campus)" stroke="var(--map-campus-bd)" stroke-dasharray="4 3" stroke-width="1.3"/>
-      <path d="M160 129 L174 120 L188 129 M164 129v9h20v-9" fill="none" stroke="var(--map-roof)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
-      <circle cx="232" cy="126" r="6" fill="var(--map-tree)" opacity="0.5"/>
-      <circle cx="240" cy="132" r="4.5" fill="var(--map-tree)" opacity="0.4"/>
-      <circle cx="148" cy="166" r="5" fill="var(--map-tree)" opacity="0.45"/>
-      <text x="195" y="181" font-size="9.5" text-anchor="middle" fill="var(--map-campus-ink)" font-weight="700">淡江大學 淡水校園</text>
-      <!-- Stepped slope mark for 克難坡 -->
-      <path d="M150 198h6v4h6v4h6" fill="none" stroke="var(--muted)" stroke-width="1.2" opacity="0.7"/>
-      <text x="134" y="212" font-size="8.5" fill="var(--muted)">克難坡</text>
-      <!-- Compass rose -->
-      <g transform="translate(388 30)">
-        <circle cx="0" cy="0" r="14" fill="var(--card)" opacity="0.85" stroke="var(--line)" stroke-width="1"/>
-        <path d="M0 -9 L3 1 L0 -1 L-3 1 Z" fill="var(--accent)"/>
-        <path d="M0 9 L2 1 L0 3 L-2 1 Z" fill="var(--muted)" opacity="0.55"/>
-        <text x="0" y="-16" font-size="8" text-anchor="middle" fill="var(--muted)" font-weight="700">N</text>
-      </g>
-      <!-- MRT Tamsui Station badge -->
-      <rect x="24" y="252" width="66" height="22" rx="7" fill="var(--accent)"/>
-      <text x="57" y="266.5" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="700">捷運淡水站</text>
+      <rect x="0" y="0" width="420" height="296" fill="var(--map-bg)"/>
+      <!-- Soft neighborhood blocks -->
+      <rect x="20" y="24" width="110" height="58" rx="14" fill="var(--map-block)" opacity="0.7"/>
+      <rect x="296" y="20" width="106" height="86" rx="14" fill="var(--map-block)" opacity="0.65"/>
+      <rect x="282" y="176" width="120" height="72" rx="14" fill="var(--map-block)" opacity="0.6"/>
+      <rect x="18" y="148" width="90" height="90" rx="14" fill="var(--map-block)" opacity="0.55"/>
+      <!-- Campus zone -->
+      <rect x="142" y="96" width="112" height="84" rx="22" fill="var(--map-campus)"/>
+      <text x="198" y="171" font-size="9.5" text-anchor="middle" fill="var(--map-campus-ink)" font-weight="700" opacity="0.9">淡江大學校園</text>
+      <!-- Tamsui River -->
+      <path d="M0 264 Q80 246 165 268 T320 272 T420 258 V296 H0Z" fill="var(--map-river)"/>
+      <path d="M165 280 Q198 274 232 280 M280 284 Q314 278 348 284" fill="none" stroke="var(--map-wave)" stroke-width="1.6" stroke-linecap="round"/>
+      <text x="358" y="287" font-size="9" fill="var(--muted)" font-weight="600">淡水河 →</text>
+      <!-- Clean modern road network -->
+      <path d="M96 98 L192 142 L278 80 M192 142 L344 150 M192 142 L242 214 L348 226 M192 142 Q158 182 120 218 L66 258" stroke="var(--map-road-edge)" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M96 98 L192 142 L278 80 M192 142 L344 150 M192 142 L242 214 L348 226 M192 142 Q158 182 120 218 L66 258" stroke="var(--map-road)" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- MRT Station -->
+      <rect x="24" y="246" width="68" height="22" rx="11" fill="var(--accent)"/>
+      <text x="58" y="260.5" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="700">捷運淡水站</text>
     </g>`;
 
-  for (const a of pinCoords) {
+  for (const a of nodes) {
     const n = cnt[a.id] || 0;
     const on = sel === a.id;
-    const label = `${a.name}，符合篩選 ${n} 間${on ? "（已選取，再按一次取消）" : ""}`;
+    const fullName = areaName(a.id);
+    const label = `${fullName}，符合篩選 ${n} 間${on ? "（已選取，再按一次取消）" : ""}`;
+    const pillW = a.label.length * 11 + 14;
     s += `<g class="pin${on ? " sel" : ""}" data-a="${esc(a.id)}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(label)}">
-      <circle cx="${a.cx}" cy="${a.cy}" r="22" fill="transparent"/>
-      <circle class="pin-pulse" cx="${a.cx}" cy="${a.cy}" r="16"/>
-      <circle class="ring" cx="${a.cx}" cy="${a.cy}" r="${on ? 17 : 14}" fill="var(--card)" stroke="${on ? "var(--accent)" : "var(--accent2)"}" stroke-width="2"/>
-      <circle class="dot" cx="${a.cx}" cy="${a.cy}" r="${on ? 13 : 10}" fill="var(--accent2)"/>
-      <text x="${a.cx}" y="${a.cy + 3.8}" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">${n}</text>
-      <text x="${a.cx}" y="${a.cy - 22}" font-size="11.5" text-anchor="middle" fill="var(--ink)" font-weight="700" paint-order="stroke" stroke="var(--map-bg)" stroke-width="3.5" stroke-linejoin="round">${esc(a.name)}</text>
+      <circle cx="${a.x}" cy="${a.y}" r="22" fill="transparent"/>
+      <circle class="pin-pulse" cx="${a.x}" cy="${a.y}" r="15"/>
+      <circle class="ring" cx="${a.x}" cy="${a.y}" r="${on ? 15.5 : 13.5}" fill="var(--card)" stroke="${on ? "var(--accent)" : "var(--accent2)"}" stroke-width="2"/>
+      <circle class="dot" cx="${a.x}" cy="${a.y}" r="${on ? 12 : 10}" fill="var(--accent2)"/>
+      <text x="${a.x}" y="${a.y + 3.8}" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">${n}</text>
+      <rect x="${a.x - pillW / 2}" y="${a.y - 34}" width="${pillW}" height="17" rx="8.5" fill="var(--card)" stroke="var(--line)" stroke-width="1"/>
+      <text x="${a.x}" y="${a.y - 22}" font-size="10" text-anchor="middle" fill="var(--ink)" font-weight="700">${esc(a.label)}</text>
     </g>`;
   }
 
@@ -261,7 +260,7 @@ function render() {
   const filters = currentFilters();
   drawMap(shops, filters);
 
-  $("heroCountPill").textContent = `${shops.length} 間收錄`;
+  $("heroSub").textContent = `校園 2 km · ${shops.length} 間食堂精選`;
 
   const list = filterShops(shops, filters);
   $("resetFiltersBtn").classList.toggle("hidden", !hasActiveFilters(filters));
@@ -339,13 +338,13 @@ function renderDrawPick(x) {
 }
 
 function initStaticIcons() {
-  $("tabMap").innerHTML = `${getUiIcon("map")}<span>地圖找店</span>`;
-  $("tabDraw").innerHTML = `${getUiIcon("dice")}<span>今天吃什麼</span>`;
-  $("tabAdd").innerHTML = `${getUiIcon("plus")}<span>新增與備份</span>`;
+  $("tabMap").innerHTML = `${getUiIcon("map")}<span>地圖</span>`;
+  $("tabDraw").innerHTML = `${getUiIcon("dice")}<span>抽籤</span>`;
+  $("tabAdd").innerHTML = `${getUiIcon("plus")}<span>新增</span>`;
   $("searchIconSlot").innerHTML = getUiIcon("search");
   $("resetFiltersBtn").innerHTML = `${getUiIcon("reset")}<span>清除</span>`;
   $("drawBtn").innerHTML = `${getUiIcon("dice")}<span>幫我選一間</span>`;
-  $("exportBtn").innerHTML = `${getUiIcon("download")}<span>匯出備份 (JSON)</span>`;
+  $("exportBtn").innerHTML = `${getUiIcon("download")}<span>匯出 JSON</span>`;
   $("importBtn").innerHTML = `${getUiIcon("upload")}<span>匯入還原</span>`;
   applyThemeButton();
 }
