@@ -38,6 +38,7 @@ export const TYPE_ICONS = {
 };
 
 export const UI_ICONS = {
+  list: baseSvg(`<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>`),
   map: baseSvg(
     `<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/>`
   ),
@@ -46,8 +47,12 @@ export const UI_ICONS = {
   ),
   plus: baseSvg(`<path d="M12 5v14M5 12h14"/>`),
   search: baseSvg(`<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/>`),
+  sliders: baseSvg(`<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>`),
+  close: baseSvg(`<path d="M6 6l12 12M18 6 6 18"/>`),
+  back: baseSvg(`<path d="m15 18-6-6 6-6"/>`),
   reset: baseSvg(`<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>`),
   external: baseSvg(`<path d="M14 4.5h5.5V10M10.5 13.5 19.5 4.5M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/>`),
+  share: baseSvg(`<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>`),
   sun: baseSvg(`<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`),
   moon: baseSvg(`<path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/>`),
   download: baseSvg(`<path d="M12 4v11M7.5 11.5 12 16l4.5-4.5M4.5 19.5h15"/>`),

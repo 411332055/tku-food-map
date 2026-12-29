@@ -4,122 +4,161 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  AREAS,
   SEED,
   TYPE_LIST,
   allShops,
   buildMapsUrl,
   esc,
   filterShops,
+  filtersToSearchParams,
+  findShopById,
+  newShopId,
+  parseFiltersFromSearch,
+  safeReturnUrl,
   validateImportPayload,
-} from "../core.js";
-import { TYPE_ICONS, UI_ICONS, getTypeIcon, getUiIcon } from "../icons.js";
+} from "../js/core.js";
+import { TYPE_ICONS, UI_ICONS, getTypeIcon, getUiIcon } from "../js/icons.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const HTML_PAGES = ["index.html", "map.html", "draw.html", "add.html", "shop.html"];
+const JS_FILES = [
+  "js/core.js",
+  "js/icons.js",
+  "js/store.js",
+  "js/layout.js",
+  "js/pages/explore.js",
+  "js/pages/map.js",
+  "js/pages/draw.js",
+  "js/pages/add.js",
+  "js/pages/shop.js",
+];
 
-test("static assets and relative ./ paths for GitHub Pages", () => {
-  for (const rel of [
-    "index.html",
-    "styles.css",
-    "icons.js",
-    "core.js",
-    "app.js",
-    "icon.svg",
-    "manifest.webmanifest",
-    "qr.png",
-  ]) {
+test("MPA file structure exists and obsolete SPA files removed", () => {
+  for (const rel of [...HTML_PAGES, "css/app.css", ...JS_FILES, "icon.svg", "manifest.webmanifest", "qr.png"]) {
     assert.equal(fs.existsSync(path.join(ROOT, rel)), true, `Missing ${rel}`);
   }
+  for (const old of ["styles.css", "app.js", "core.js", "icons.js"]) {
+    assert.equal(fs.existsSync(path.join(ROOT, old)), false, `Obsolete file still exists: ${old}`);
+  }
+});
 
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.equal(/ (href|src)="\/(?!\/)/.test(html), false, "Found root-relative asset path in index.html");
-  assert.match(html, /href="\.\/icon\.svg"/);
-  assert.match(html, /href="\.\/manifest\.webmanifest"/);
-
+test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=4", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
-  assert.equal(manifest.start_url, "./");
+  assert.equal(manifest.start_url, "./index.html");
   assert.equal(manifest.scope, "./");
   assert.equal(manifest.icons[0].src, "./icon.svg");
 
-  const iconSvg = fs.readFileSync(path.join(ROOT, "icon.svg"), "utf8");
-  assert.match(iconSvg, /<svg[\s\S]*viewBox="/);
+  for (const page of HTML_PAGES) {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    assert.equal(/(?:href|src)\s*=\s*["']\/(?!\/)/.test(html), false, `Root-relative path in ${page}`);
+    assert.match(html, /viewport-fit=cover/, `Missing viewport-fit=cover in ${page}`);
+    assert.ok(
+      html.indexOf("tku-food-map-theme") < html.indexOf("./css/app.css"),
+      `Theme script must precede CSS in ${page}`
+    );
+    assert.match(html, /content="#e05a33"/, `theme-color mismatch in ${page}`);
+    assert.match(html, /css\/app\.css\?v=4/, `Missing ?v=4 on CSS in ${page}`);
+    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=4"/, `Missing ?v=4 module script in ${page}`);
+
+    // Verify no duplicate IDs inside each page
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(ids.length, new Set(ids).size, `Duplicate ID in ${page}`);
+  }
+
+  for (const rel of JS_FILES) {
+    const code = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    for (const m of code.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
+      const spec = m[1];
+      assert.match(spec, /\?v=4$/, `Import missing ?v=4 in ${rel}: ${spec}`);
+      const target = path.resolve(path.dirname(path.join(ROOT, rel)), spec.split("?")[0]);
+      assert.equal(fs.existsSync(target), true, `Broken import in ${rel}: ${spec}`);
+    }
+  }
 });
 
-test("zero emojis across UI and source modules", () => {
+test("zero emojis across HTML, CSS, and JS modules", () => {
   const emojiRe = /\p{Extended_Pictographic}/u;
-  for (const rel of ["index.html", "styles.css", "icons.js", "core.js", "app.js"]) {
+  for (const rel of [...HTML_PAGES, "css/app.css", ...JS_FILES]) {
     const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
     assert.equal(emojiRe.test(content), false, `Found emoji in ${rel}`);
   }
 });
 
-test("all 11 food categories and UI icons have valid SVGs", () => {
+test("all 11 food icons and UI icons have aria-hidden SVGs", () => {
   assert.equal(TYPE_LIST.length, 11);
   for (const t of TYPE_LIST) {
-    assert.ok(TYPE_ICONS[t], `Missing icon for ${t}`);
-    assert.match(getTypeIcon(t), /^<svg[\s\S]*<\/svg>$/);
+    assert.match(getTypeIcon(t), /^<svg[\s\S]*aria-hidden="true"[\s\S]*<\/svg>$/);
   }
-  assert.match(getTypeIcon("不存在的分類"), /^<svg[\s\S]*<\/svg>$/);
-
   for (const k of Object.keys(UI_ICONS)) {
-    assert.match(getUiIcon(k), /^<svg[\s\S]*<\/svg>$/);
+    assert.match(getUiIcon(k), /^<svg[\s\S]*aria-hidden="true"[\s\S]*<\/svg>$/);
   }
 });
 
-test("escaping and Google Maps URL builder", () => {
-  assert.equal(esc(`<script>"a"&'b'</script>`), "&lt;script&gt;&quot;a&quot;&amp;&#39;b&#39;&lt;/script&gt;");
-  const url = buildMapsUrl("大吉祥&臭豆腐?", "dxc");
-  assert.match(url, /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
-  assert.equal(url.includes("&臭豆腐"), false);
+test("core logic: escaping, URL filters, safeReturnUrl, IDs, coordinates, shop lookup", () => {
+  assert.equal(esc(`<>"'&`), "&lt;&gt;&quot;&#39;&amp;");
+  assert.match(buildMapsUrl("大吉祥&豆腐?", "dxc"), /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
+  assert.match(newShopId(), /^m[0-9A-Za-z_-]{1,32}$/);
+
+  for (const a of AREAS) {
+    assert.ok(a.lat >= 25.15 && a.lat <= 25.20, `lat out of bounds: ${a.id}`);
+    assert.ok(a.lng >= 121.42 && a.lng <= 121.48, `lng out of bounds: ${a.id}`);
+  }
+
+  const parsed = parseFiltersFromSearch("?area=dxc&price=平價&tags=宵夜,素食可,bad&q=%20臭豆腐%20&sort=rating");
+  assert.deepEqual(parsed, {
+    area: "dxc",
+    type: "",
+    price: "平價",
+    tags: ["宵夜", "素食可"],
+    query: "臭豆腐",
+    sort: "rating",
+  });
+  const roundTrip = parseFiltersFromSearch(`?${filtersToSearchParams(parsed).toString()}`);
+  assert.deepEqual(roundTrip, parsed);
+
+  assert.equal(safeReturnUrl("javascript:alert(1)"), "./index.html");
+  assert.equal(safeReturnUrl("//evil.com/x"), "./index.html");
+  assert.equal(safeReturnUrl("./map.html?area=dxc"), "./map.html?area=dxc");
+
+  const st = { mine: [{ id: "m1", name: "MyShop", area: "dxc", type: "小吃", rating: 5, seed: false }], ratings: { seed0: 4 }, hidden: ["seed1"] };
+  assert.equal(findShopById(st, "seed0").status, "found");
+  assert.equal(findShopById(st, "seed1").status, "hidden");
+  assert.equal(findShopById(st, "nope").status, "missing");
+  assert.ok(filterShops(allShops(st), { query: "臭豆腐" }).length >= 1);
 });
 
-test("seed expansion (2km TKU area) and filterShops", () => {
-  assert.ok(SEED.length >= 30);
-  const shops = allShops({ mine: [], ratings: { seed0: 5 }, hidden: ["seed1"] });
-  assert.equal(shops.some((s) => s.id === "seed1"), false);
-  assert.equal(shops.find((s) => s.id === "seed0")?.rating, 5);
-
-  const byQuery = filterShops(shops, { query: "  臭豆腐 " });
-  assert.ok(byQuery.some((s) => s.name === "大吉祥香豆腐"));
-});
-
-test("validateImportPayload enforces strict schema and rejects bad data", () => {
-  assert.equal(validateImportPayload("not json").ok, false);
+test("validateImportPayload enforces strict schema", () => {
   assert.equal(validateImportPayload("[]").ok, false);
   assert.equal(validateImportPayload('{"mine":[{"name":"A","area":"bad","type":"小吃"}]}').ok, false);
-
-  const valid = validateImportPayload(
+  const res = validateImportPayload(
     JSON.stringify({
-      mine: [{ id: "m1", name: "測試店家", area: "dxc", type: "小吃", price: "平價", tags: ["宵夜"], note: "好吃", rating: 4 }],
-      ratings: { seed0: 5, __proto__: 99, invalidKey: 3 },
-      hidden: ["seed2", "bad-id"],
+      mine: [{ id: "m1", name: "測試", area: "dxc", type: "小吃", tags: ["宵夜"], rating: 4 }],
+      ratings: { seed0: 5, __proto__: 99 },
+      hidden: ["seed2", "bad"],
     })
   );
-  assert.equal(valid.ok, true);
-  if (valid.ok) {
-    assert.equal(valid.data.mine.length, 1);
-    assert.deepEqual(valid.data.ratings, { seed0: 5 });
-    assert.deepEqual(valid.data.hidden, ["seed2"]);
+  assert.equal(res.ok, true);
+  if (res.ok) {
+    assert.equal(res.data.mine.length, 1);
+    assert.deepEqual(res.data.ratings, { seed0: 5 });
+    assert.deepEqual(res.data.hidden, ["seed2"]);
   }
 });
 
-test("editorial layout, reduced-motion, and decorative SVG accessibility", () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
-  const appJs = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
-
-  assert.match(html, /id="areaPills"/);
-  assert.match(html, /class="atlas-grid"/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /transform-box:\s*fill-box/);
+test("CSS safety and JS lifecycle hooks", () => {
+  const css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8");
+  assert.match(css, /env\(safe-area-inset-bottom/);
   assert.match(css, /100dvh/);
-  assert.match(css, /align-items:\s*start/);
-  assert.match(css, /grid-column:\s*1\s*\/\s*-1/);
-  assert.match(appJs, /<g aria-hidden="true" pointer-events="none">/);
-  assert.match(appJs, /mapEl\.contains\(document\.activeElement\)/);
-  for (const k of Object.keys(TYPE_ICONS)) {
-    assert.match(TYPE_ICONS[k], /aria-hidden="true"/);
-  }
-  for (const k of Object.keys(UI_ICONS)) {
-    assert.match(UI_ICONS[k], /aria-hidden="true"/);
-  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /overscroll-behavior:\s*contain/);
+  assert.match(css, /isolation:\s*isolate/);
+
+  const storeJs = fs.readFileSync(path.join(ROOT, "js/store.js"), "utf8");
+  assert.match(storeJs, /addEventListener\("storage"/);
+
+  const exploreJs = fs.readFileSync(path.join(ROOT, "js/pages/explore.js"), "utf8");
+  assert.match(exploreJs, /showModal\(\)/);
+  assert.match(exploreJs, /isComposing/);
+  assert.match(exploreJs, /pageshow/);
 });

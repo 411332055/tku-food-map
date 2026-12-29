@@ -1,12 +1,12 @@
 {
   "name": "淡江周邊美食地圖",
   "short_name": "淡江美食地圖",
-  "description": "淡江大學淡水校園周邊 2km 美食地圖與隨機抽籤工具",
-  "start_url": "./",
+  "description": "淡江大學淡水校園周邊 2km 多頁式美食探索與抽籤工具",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F6F1E7",
-  "theme_color": "#D9572B",
+  "background_color": "#faf7f2",
+  "theme_color": "#e05a33",
   "icons": [
     {
       "src": "./icon.svg",
