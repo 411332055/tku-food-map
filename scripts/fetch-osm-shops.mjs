@@ -68,17 +68,21 @@ function mapType(tags) {
   const amenity = String(tags.amenity || "");
   const cuisine = String(tags.cuisine || "").toLowerCase();
 
-  if (tags["diet:vegetarian"] === "only" || tags["diet:vegan"] === "only" || /素食|蔬食/.test(name)) return "素食";
-  if (amenity === "bubble_tea" || /bubble_tea|tea|coffee/.test(cuisine) || /茶|飲|咖啡|星巴克|CoCo|50嵐|可不可|清心|迷客夏|路易莎|多那之|Coffee|Cafe|Café/i.test(name)) return "飲料";
-  if (amenity === "ice_cream" || /ice_cream|dessert|donut|cake|bakery/.test(cuisine) || /冰|豆花|甜品|甜點|蛋糕|Donut|挫冰|剉冰|雪花冰|霜淇淋/i.test(name)) return "甜品/冰品";
+  if (tags["diet:vegetarian"] === "only" || tags["diet:vegan"] === "only" || /素食|蔬食|蒔蔬/.test(name)) return "素食";
+  if (amenity === "bubble_tea" || /bubble_tea|tea|coffee/.test(cuisine) || /茶旅|茶館|綠蓋茶|山山來茶|茶食器|白霧時光|飲料|手搖|咖啡|星巴克|CoCo|50嵐|可不可|清心|迷客夏|路易莎|多那之|Coffee|Cafe|Café|紅茶|綠茶|豆乳|丘山雨林/i.test(name)) return "飲料/咖啡";
+  if (amenity === "ice_cream" || /ice_cream|dessert|donut|cake|bakery/.test(cuisine) || /冰|豆花|甜品|甜點|蛋糕|Donut|挫冰|剉冰|雪花冰|霜淇淋|芋頭|情人果|拔絲地瓜|紅豆餅|麻糬/i.test(name)) return "甜品/冰品";
   if (/燒臘|烤鴨|叉燒|油雞/.test(name)) return "燒臘";
-  if (/火鍋|涮涮鍋|臭臭鍋|麻辣鍋|小火鍋|鍋物|薑母鴨|羊肉爐/.test(name) || /hotpot/.test(cuisine)) return "火鍋";
-  if (/燒烤|炭烤|串燒|居酒屋|鹽酥雞|鹹酥雞|鹹水雞|滷味|炸雞|宵夜/.test(name) || /barbecue|bbq/.test(cuisine)) return "炭烤/宵夜";
-  if (/breakfast|burger|sandwich|pizza|fast_food/.test(cuisine) || /早點|早餐|豆漿|漢堡|摩斯|麥當勞|肯德基|Subway|美而美|吐司|捲餅|蛋餅/i.test(name) || amenity === "fast_food") return "早餐/速食";
-  if (/便當|自助餐|排骨|雞腿|快餐|飯包|池上|悟饕|滷肉飯|魯肉飯|丼|咖哩|Curry|炒飯/i.test(name) || /curry/.test(cuisine)) return "便當/自助餐";
-  if (/麵|餃子|水餃|蒸餃|拉麵|烏龍|米粉|河粉|抄手|雲吞|義大利麵|pasta|noodle|ramen/i.test(name) || /noodle|ramen|pasta|dumpling/.test(cuisine)) return "麵食/水餃";
-  if (/小吃|臭豆腐|阿給|魚丸|肉圓|水煎包|生煎包|胡椒餅|潤餅|蔥抓餅|蚵仔|麵線|關東煮|涼麵|雞排|章魚燒|紅豆餅/.test(name)) return "小吃";
-  if (amenity === "cafe") return "飲料";
+  if (/火鍋|涮涮鍋|臭臭鍋|麻辣鍋|小火鍋|鍋物|鍋董|開鍋|8鍋|薑母鴨|羊肉爐/.test(name) || /hotpot/.test(cuisine)) return "火鍋";
+  if (/牛排|鐵板燒|鐵板料理/.test(name) || /steak/.test(cuisine)) return "牛排/鐵板燒";
+  if (/燒烤|炭烤|碳烤|烤肉|燒肉|烤堂|愛烤|串燒|居酒屋|滷味|魯味|滷獲|麻辣燙|鹽酥雞|鹹酥雞|鹹水雞|鹽水雞|炸雞|起家雞|現烤魷魚|啤酒屋|宵夜/.test(name) || /barbecue|bbq/.test(cuisine)) return "炭烤/宵夜";
+  if (/早點|早餐|早午餐|早晚餐|找餐|遲早|豆漿|油條|漢堡|Burger|三明治|吐司|捲餅|餅小鋪|餅小舖|披薩|摩斯|麥當勞|肯德基|Subway|美而美|美佳美|麥味登|My Warm Day/i.test(name) || /breakfast|burger|sandwich|pizza|fast_food/.test(cuisine) || amenity === "fast_food") return "早午餐/速食";
+  if (/川菜|川川|熱炒|快炒|台菜|海鮮|合菜|鵝肉|沙茶羊肉|台G店|喜宴|婚宴|中餐廳|炒牛肉|海風餐廳|海宴/.test(name)) return "熱炒/台菜";
+  if (/日式|日本料理|和風|和食|韓式|韓國|泰式|泰國|越南|美式|洋食|義式|義大利|托斯卡尼尼|老墨|英國奶奶|阿里郎|Arirang|La Villa|Le villa|水灣餐廳|大阪城/i.test(name) || /japanese|korean|thai|vietnamese|italian|american|mexican|french|indian/.test(cuisine)) return "異國/日式";
+  if (/麵|餃子|水餃|蒸餃|煎餃|小籠包|湯包|餛飩|抄手|雲吞|拉麵|烏龍|河粉|義料|米粉|米苔目|五花馬|三商巧福|溫州/.test(name) || /noodle|ramen|pasta|dumpling/.test(cuisine)) return "麵食/水餃";
+  if (/便當|自助餐|排骨|雞腿|快餐|飯包|池上|悟饕|滷肉飯|魯肉飯|雞肉飯|油飯|碗粿|丼|咖哩|Curry|炒飯|定食|食堂|飯館|飯店|壽司|爭鮮|勝博殿|福勝亭|鬍鬚張|椒麻雞|池王冠|吃飯大學|呷七碗|美食廣場|虎呷飯|呷子園/i.test(name) || /curry|sushi|bento/.test(cuisine)) return "便當/簡餐";
+  if (/小吃|臭豆腐|香豆富|阿給|魚丸|孔雀蛤|魷魚羹|羊肉羹|肉圓|水煎包|生煎包|胡椒餅|潤餅|蔥抓餅|花枝燒|年糕|湯圓|瘋薯|炸榴槤|古早味|豬血糕|雞排|章魚燒|涼麵|麵線|關東煮|蚵仔/.test(name)) return "小吃";
+  if (amenity === "cafe") return "飲料/咖啡";
+  if (/餐坊|餐館|美食館|好吃館|美食之家|廚房|小食坊|小廚子|食坊|餐廳|好食|Mydeli/i.test(name)) return "便當/簡餐";
   return "其他";
 }
 
@@ -121,6 +125,7 @@ async function main() {
     const t = el.tags || {};
     const name = String(t.name || "").trim();
     if (!name || name.length > 30) continue;
+    if (/搬遷|歇業|停業|倒閉/.test(name)) continue;
     const lat = Number(el.lat ?? el.center?.lat);
     const lng = Number(el.lon ?? el.center?.lon);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;

@@ -5,10 +5,10 @@ import {
   esc,
   findShopById,
   safeReturnUrl,
-} from "../core.js?v=6";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=6";
-import { initLayout } from "../layout.js?v=6";
-import { loadStore, mutateStore, subscribeStore } from "../store.js?v=6";
+} from "../core.js?v=7";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=7";
+import { initLayout } from "../layout.js?v=7";
+import { loadStore, mutateStore, subscribeStore } from "../store.js?v=7";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -65,9 +65,18 @@ function render() {
 
       ${shop.note ? `<div class="detail-note">${esc(shop.note)}</div>` : `<div class="muted" style="margin:12px 0">尚未填寫備註。</div>`}
 
-      <div style="display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap">
         <span class="muted">我的評分</span>
         ${renderStars(shop.rating)}
+        <label style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+          <span>價位</span>
+          <select id="detailPriceSel" style="width:auto;padding:5px 8px;font-size:12.5px">
+            <option value="">未標記</option>
+            <option value="平價"${shop.price === "平價" ? " selected" : ""}>平價</option>
+            <option value="中等"${shop.price === "中等" ? " selected" : ""}>中等</option>
+            <option value="偏高"${shop.price === "偏高" ? " selected" : ""}>偏高</option>
+          </select>
+        </label>
       </div>
 
       <div class="detail-actions">
@@ -86,6 +95,19 @@ function render() {
       });
     });
   }
+
+  $("detailPriceSel").addEventListener("change", (e) => {
+    const val = e.target.value;
+    mutateStore((s) => {
+      const mine = s.mine.find((m) => m.id === shop.id);
+      if (mine) mine.price = val;
+      else {
+        if (!s.prices) s.prices = {};
+        if (val) s.prices[shop.id] = val;
+        else delete s.prices[shop.id];
+      }
+    });
+  });
 
   $("detailStars").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-n]");

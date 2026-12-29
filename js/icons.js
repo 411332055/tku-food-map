@@ -2,7 +2,7 @@ const baseSvg = (body, cls = "ico") =>
   `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 
 export const TYPE_ICONS = {
-  "便當/自助餐": baseSvg(
+  "便當/簡餐": baseSvg(
     `<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M12 5v14M3.5 12H12M12 10h8.5"/>`
   ),
   "燒臘": baseSvg(
@@ -20,7 +20,7 @@ export const TYPE_ICONS = {
   "炭烤/宵夜": baseSvg(
     `<path d="M12 3.5c2.2 2.4 4.5 4.6 4.5 7.5a4.5 4.5 0 1 1-9 0c0-1.6.7-3 1.7-4.2.3 1.4 1.3 2.2 2.3 2.2-.3-2 .1-3.8.5-5.5Z"/><path d="M5 19.5h14"/>`
   ),
-  "早餐/速食": baseSvg(
+  "早午餐/速食": baseSvg(
     `<path d="M4.5 11.5L12 5l7.5 6.5"/><rect x="5" y="11.5" width="14" height="7" rx="2"/><path d="M8 15h8"/>`
   ),
   "甜品/冰品": baseSvg(
@@ -29,8 +29,17 @@ export const TYPE_ICONS = {
   "素食": baseSvg(
     `<path d="M19 5c-6.5 0-11 3.5-11 10 0 2 1 3.5 3 3.5 5.5 0 8-4.5 8-13.5Z"/><path d="M8 18.5C9.5 14 12.5 11 17 8.5"/>`
   ),
-  "飲料": baseSvg(
+  "飲料/咖啡": baseSvg(
     `<path d="M7.5 8h9l-1.2 12h-6.6L7.5 8Z"/><path d="M6 8h12M13.5 3.5 12 8"/><circle cx="10.5" cy="16.5" r="1"/><circle cx="13.5" cy="15.5" r="1"/>`
+  ),
+  "熱炒/台菜": baseSvg(
+    `<path d="M4 13.5h16a8 8 0 0 1-16 0Z"/><path d="M2 13.5h2M20 13.5h2M9 9.5l3-3 3 3"/>`
+  ),
+  "牛排/鐵板燒": baseSvg(
+    `<rect x="3.5" y="7" width="17" height="10" rx="3"/><path d="M7 12h10M8.5 4.5v2M15.5 4.5v2"/>`
+  ),
+  "異國/日式": baseSvg(
+    `<circle cx="12" cy="12" r="7.5"/><path d="M4.5 12h15M12 4.5a11 11 0 0 1 0 15M12 4.5a11 11 0 0 0 0 15"/>`
   ),
   "其他": baseSvg(
     `<path d="M7 4v6a2 2 0 0 0 4 0V4M9 12v8M16 4v16M16 4c2 0 3 2 3 4.5S18 12 16 12"/>`
