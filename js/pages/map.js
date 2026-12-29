@@ -4,138 +4,268 @@ import {
   areaCounts,
   areaName,
   badgeToneClass,
+  buildMapsUrl,
   esc,
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=6";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=6";
-import { initLayout } from "../layout.js?v=6";
-import { loadStore, subscribeStore } from "../store.js?v=6";
+} from "../core.js?v=7";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=7";
+import { initLayout } from "../layout.js?v=7";
+import { getTheme, loadStore, subscribeStore, subscribeTheme } from "../store.js?v=7";
 
 const $ = (id) => document.getElementById(id);
 
+const STYLES = {
+  light: "https://tiles.openfreemap.org/styles/positron",
+  dark: "https://tiles.openfreemap.org/styles/dark",
+};
+
+const SOURCE_ID = "tku-shops";
 let filters = parseFiltersFromSearch(location.search);
-let selectedZone = filters.area || "";
+let map = null;
+let currentStyleTheme = null;
+let resizeObserver = null;
 
-function renderMap() {
-  const mapEl = $("campusMap");
-  const focused = mapEl.contains(document.activeElement)
-    ? document.activeElement?.closest?.(".zone-pin[data-zone]")?.dataset?.zone || null
-    : null;
-
-  const store = loadStore();
-  const shops = allShops(store);
-  const cnt = areaCounts(shops, filters);
-
-  let s = `
-    <g aria-hidden="true" pointer-events="none">
-      <rect x="0" y="0" width="420" height="296" rx="16" fill="var(--map-bg)"/>
-      <rect x="20" y="22" width="110" height="60" rx="14" fill="var(--map-block)" opacity="0.7"/>
-      <rect x="296" y="18" width="106" height="86" rx="14" fill="var(--map-block)" opacity="0.65"/>
-      <rect x="282" y="176" width="120" height="72" rx="14" fill="var(--map-block)" opacity="0.6"/>
-      <rect x="18" y="148" width="90" height="90" rx="14" fill="var(--map-block)" opacity="0.55"/>
-      <rect x="142" y="96" width="112" height="84" rx="22" fill="var(--map-campus)"/>
-      <text x="198" y="171" font-size="9.5" text-anchor="middle" fill="var(--map-campus-ink)" font-weight="700">淡江大學校園</text>
-      <path d="M0 264 Q80 246 165 268 T320 272 T420 258 V296 H0Z" fill="var(--map-river)"/>
-      <path d="M165 280 Q198 274 232 280 M280 284 Q314 278 348 284" fill="none" stroke="var(--map-wave)" stroke-width="1.6" stroke-linecap="round"/>
-      <text x="358" y="287" font-size="9" fill="var(--muted)" font-weight="600">淡水河 →</text>
-      <path d="M96 100 L198 146 L282 82 M198 146 L344 152 M198 146 L244 214 L348 224 M198 146 Q158 182 134 208 L58 252" stroke="var(--map-road-edge)" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M96 100 L198 146 L282 82 M198 146 L344 152 M198 146 L244 214 L348 224 M198 146 Q158 182 134 208 L58 252" stroke="var(--map-road)" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>`;
-
-  for (const a of AREAS) {
-    const n = cnt[a.id] || 0;
-    const isSel = selectedZone === a.id;
-    const pillW = a.short.length * 11 + 14;
-    const label = `${a.name}，符合篩選 ${n} 間`;
-    const opacity = n === 0 ? ' opacity="0.5"' : "";
-    s += `<g class="zone-pin${isSel ? " sel" : ""}" data-zone="${esc(a.id)}" role="button" tabindex="0" aria-pressed="${isSel}" aria-label="${esc(label)}"${opacity}>
-      <circle cx="${a.x}" cy="${a.y}" r="22" fill="transparent"/>
-      <circle class="ring" cx="${a.x}" cy="${a.y}" r="${isSel ? 16 : 13.5}" fill="var(--card)" stroke="${isSel ? "var(--accent)" : "var(--accent2)"}" stroke-width="2"/>
-      <circle class="dot" cx="${a.x}" cy="${a.y}" r="${isSel ? 12 : 10}" fill="var(--accent2)"/>
-      <text x="${a.x}" y="${a.y + 3.8}" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">${n}</text>
-      <rect x="${a.x - pillW / 2}" y="${a.y - 34}" width="${pillW}" height="17" rx="8.5" fill="var(--card)" stroke="var(--line)" stroke-width="1"/>
-      <text x="${a.x}" y="${a.y - 22}" font-size="10" text-anchor="middle" fill="var(--ink)" font-weight="700">${esc(a.short)}</text>
-    </g>`;
-  }
-
-  mapEl.innerHTML = s;
-  if (focused) {
-    const next = mapEl.querySelector(`[data-zone="${focused}"]`);
-    if (next) next.focus({ preventScroll: true });
-  }
-
-  renderZoneSheet(shops);
+function getGeoJson(shops) {
+  const list = filterShops(shops, filters).filter(
+    (x) => Number.isFinite(x.lat) && Number.isFinite(x.lng)
+  );
+  return {
+    list,
+    geojson: {
+      type: "FeatureCollection",
+      features: list.map((x) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [x.lng, x.lat] },
+        properties: {
+          id: x.id,
+          name: x.name,
+          area: x.area,
+          type: x.type,
+          price: x.price || "",
+          addr: x.addr || "",
+          distM: x.distM ?? "",
+          note: x.note || "",
+        },
+      })),
+    },
+  };
 }
 
-function renderZoneSheet(shops) {
-  const sheet = $("zoneSheet");
-  if (!selectedZone) {
-    sheet.classList.add("hidden");
-    return;
-  }
-  const zoneFilters = { ...filters, area: selectedZone };
-  const list = filterShops(shops, zoneFilters);
-  const exploreQs = filtersToSearchParams(zoneFilters).toString();
-  const fromParam = encodeURIComponent(exploreQs ? `./map.html?${exploreQs}` : "./map.html");
+function showShopSheet(props) {
+  const sheet = $("shopSheet");
+  const qs = filtersToSearchParams(filters).toString();
+  const fromParam = encodeURIComponent(qs ? `./map.html?${qs}` : "./map.html");
+  const mapsUrl = buildMapsUrl(props.name, props.area, props.addr || "");
 
+  $("sheetTitle").textContent = props.name;
+  $("sheetBody").innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:11px;padding:4px 0">
+      <div class="badge ${badgeToneClass(props.type)}">${getTypeIcon(props.type)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="meta">${esc(areaName(props.area))} · ${esc(props.type)}${props.price ? " · " + esc(props.price) : ""}</div>
+        ${props.note ? `<div style="font-size:13px;margin-top:6px;line-height:1.45">${esc(props.note)}</div>` : ""}
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+      <a class="btn btn-soft" style="flex:1" href="./shop.html?id=${encodeURIComponent(props.id)}&from=${fromParam}">看詳情／標價位</a>
+      <a class="btn btn-pine" style="flex:1" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">${getUiIcon("external")}<span>Google 地圖</span></a>
+    </div>`;
   sheet.classList.remove("hidden");
-  $("zoneTitle").textContent = `${areaName(selectedZone)}（${list.length} 間）`;
-  $("zoneExploreLink").setAttribute("href", exploreQs ? `./index.html?${exploreQs}` : "./index.html");
+}
 
-  const listEl = $("zoneList");
-  if (!list.length) {
-    listEl.innerHTML = `<div class="muted" style="padding:12px 4px">此區域目前沒有符合篩選條件的店家。</div>`;
+function renderFallback(shops) {
+  $("realMap").classList.add("hidden");
+  $("mapCountChip").textContent = "分區列表模式（無法載入向量地圖）";
+  const fb = $("mapFallback");
+  fb.classList.remove("hidden");
+  const cnt = areaCounts(shops, filters);
+  fb.innerHTML =
+    `<div class="card" style="max-width:460px;width:100%">` +
+    `<h2 style="margin:0 0 10px;font-size:16px">選擇淡江周邊區域</h2>` +
+    `<div class="chips">` +
+    AREAS.map((a) => `<a class="btn btn-soft" href="./index.html?area=${encodeURIComponent(a.id)}">${esc(a.name)} (${cnt[a.id] || 0})</a>`).join("") +
+    `</div></div>`;
+}
+
+function addShopLayers(geojson, theme) {
+  if (!map) return;
+  const isDark = theme === "dark";
+  const accent = isDark ? "#ff7a52" : "#e05a33";
+  const pine = isDark ? "#3fc5aa" : "#1f6b5c";
+  const stroke = isDark ? "#0d0f13" : "#ffffff";
+
+  if (map.getSource(SOURCE_ID)) {
+    map.getSource(SOURCE_ID).setData(geojson);
     return;
   }
-  listEl.innerHTML = list
-    .map(
-      (x) => `
-      <a class="mini-shop" href="./shop.html?id=${encodeURIComponent(x.id)}&from=${fromParam}">
-        <div class="badge ${badgeToneClass(x.type)}">${getTypeIcon(x.type)}</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-weight:700;font-size:14px">${esc(x.name)}</div>
-          <div class="meta">${esc(x.type)}${x.price ? " · " + esc(x.price) : ""}</div>
-        </div>
-      </a>`
-    )
-    .join("");
+
+  map.addSource(SOURCE_ID, {
+    type: "geojson",
+    data: geojson,
+    cluster: true,
+    clusterMaxZoom: 16,
+    clusterRadius: 46,
+  });
+
+  map.addLayer({
+    id: "clusters",
+    type: "circle",
+    source: SOURCE_ID,
+    filter: ["has", "point_count"],
+    paint: {
+      "circle-color": ["step", ["get", "point_count"], pine, 15, accent, 50, isDark ? "#d96543" : "#b93d1b"],
+      "circle-radius": ["step", ["get", "point_count"], 17, 15, 22, 50, 27],
+      "circle-stroke-width": 2.5,
+      "circle-stroke-color": stroke,
+    },
+  });
+
+  map.addLayer({
+    id: "cluster-count",
+    type: "symbol",
+    source: SOURCE_ID,
+    filter: ["has", "point_count"],
+    layout: {
+      "text-field": ["get", "point_count_abbreviated"],
+      "text-size": 12.5,
+    },
+    paint: {
+      "text-color": "#ffffff",
+    },
+  });
+
+  map.addLayer({
+    id: "unclustered-point",
+    type: "circle",
+    source: SOURCE_ID,
+    filter: ["!", ["has", "point_count"]],
+    paint: {
+      "circle-color": accent,
+      "circle-radius": 8,
+      "circle-stroke-width": 2.5,
+      "circle-stroke-color": stroke,
+    },
+  });
+
+  map.addLayer({
+    id: "unclustered-label",
+    type: "symbol",
+    source: SOURCE_ID,
+    minzoom: 16,
+    filter: ["!", ["has", "point_count"]],
+    layout: {
+      "text-field": ["get", "name"],
+      "text-size": 11.5,
+      "text-offset": [0, 1.35],
+      "text-anchor": "top",
+      "text-max-width": 10,
+    },
+    paint: {
+      "text-color": isDark ? "#f2f4f8" : "#181a1f",
+      "text-halo-color": stroke,
+      "text-halo-width": 2,
+    },
+  });
+
+  map.on("click", "clusters", async (e) => {
+    const feat = map.queryRenderedFeatures(e.point, { layers: ["clusters"] })[0];
+    if (!feat) return;
+    const clusterId = feat.properties.cluster_id;
+    const zoom = await map.getSource(SOURCE_ID).getClusterExpansionZoom(clusterId);
+    map.easeTo({ center: feat.geometry.coordinates, zoom });
+  });
+
+  map.on("click", "unclustered-point", (e) => {
+    const feat = map.queryRenderedFeatures(e.point, { layers: ["unclustered-point"] })[0];
+    if (!feat) return;
+    map.easeTo({ center: feat.geometry.coordinates });
+    showShopSheet(feat.properties);
+  });
+
+  map.on("mouseenter", "clusters", () => { map.getCanvas().style.cursor = "pointer"; });
+  map.on("mouseleave", "clusters", () => { map.getCanvas().style.cursor = ""; });
+  map.on("mouseenter", "unclustered-point", () => { map.getCanvas().style.cursor = "pointer"; });
+  map.on("mouseleave", "unclustered-point", () => { map.getCanvas().style.cursor = ""; });
+}
+
+function updateData() {
+  const shops = allShops(loadStore());
+  const { list, geojson } = getGeoJson(shops);
+  $("mapCountChip").textContent = `${list.length} 間真實店家 · 點圓點看詳情`;
+  if (map && map.isStyleLoaded() && map.getSource(SOURCE_ID)) {
+    map.getSource(SOURCE_ID).setData(geojson);
+  }
+}
+
+function syncThemeStyle(theme) {
+  if (!map || theme === currentStyleTheme) return;
+  currentStyleTheme = theme;
+  map.setStyle(STYLES[theme] || STYLES.light);
+  map.once("style.load", () => {
+    const { geojson } = getGeoJson(allShops(loadStore()));
+    addShopLayers(geojson, theme);
+  });
 }
 
 function init() {
   initLayout("map");
-  $("zoneCloseBtn").innerHTML = getUiIcon("close");
-  $("zoneCloseBtn").addEventListener("click", () => {
-    selectedZone = "";
-    renderMap();
-  });
+  $("sheetCloseBtn").innerHTML = getUiIcon("close");
+  $("sheetCloseBtn").addEventListener("click", () => $("shopSheet").classList.add("hidden"));
 
-  const pickZone = (id) => {
-    selectedZone = selectedZone === id ? "" : id;
-    renderMap();
-  };
-  $("campusMap").addEventListener("click", (e) => {
-    const pin = e.target.closest(".zone-pin");
-    if (pin) pickZone(pin.dataset.zone);
-  });
-  $("campusMap").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      const pin = e.target.closest(".zone-pin");
-      if (pin) {
-        e.preventDefault();
-        pickZone(pin.dataset.zone);
-      }
+  const shops = allShops(loadStore());
+  if (typeof window.maplibregl === "undefined") {
+    renderFallback(shops);
+    return;
+  }
+
+  const theme = getTheme();
+  currentStyleTheme = theme;
+  const { list, geojson } = getGeoJson(shops);
+  $("mapCountChip").textContent = `${list.length} 間真實店家 · 點圓點看詳情`;
+
+  try {
+    map = new window.maplibregl.Map({
+      container: "realMap",
+      style: STYLES[theme] || STYLES.light,
+      center: [121.4488, 25.1740],
+      zoom: 15,
+      minZoom: 13,
+      maxZoom: 19,
+      attributionControl: { compact: true },
+    });
+    map.addControl(new window.maplibregl.NavigationControl({ showCompass: false }), "top-right");
+
+    map.on("load", () => {
+      addShopLayers(geojson, theme);
+    });
+    map.on("error", () => {
+      if (!map || !map.getSource(SOURCE_ID)) return;
+    });
+
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        requestAnimationFrame(() => map && map.resize());
+      });
+      resizeObserver.observe($("realMap"));
     }
-  });
+  } catch {
+    renderFallback(shops);
+    return;
+  }
 
-  renderMap();
-  subscribeStore(renderMap);
+  subscribeTheme(syncThemeStyle);
+  subscribeStore(updateData);
   window.addEventListener("pageshow", (ev) => {
     if (!ev.persisted) return;
     filters = parseFiltersFromSearch(location.search);
-    selectedZone = filters.area || selectedZone;
-    renderMap();
+    syncThemeStyle(getTheme());
+    updateData();
+    if (map) requestAnimationFrame(() => map.resize());
+  });
+  window.addEventListener("pagehide", () => {
+    if (resizeObserver) resizeObserver.disconnect();
   });
 }
 

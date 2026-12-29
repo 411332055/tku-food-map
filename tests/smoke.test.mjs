@@ -44,7 +44,7 @@ test("MPA file structure exists and obsolete SPA files removed", () => {
   }
 });
 
-test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=6", () => {
+test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=7", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
   assert.equal(manifest.start_url, "./index.html");
   assert.equal(manifest.scope, "./");
@@ -59,8 +59,8 @@ test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme s
       `Theme script must precede CSS in ${page}`
     );
     assert.match(html, /content="#e05a33"/, `theme-color mismatch in ${page}`);
-    assert.match(html, /css\/app\.css\?v=6/, `Missing ?v=6 on CSS in ${page}`);
-    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=6"/, `Missing ?v=6 module script in ${page}`);
+    assert.match(html, /css\/app\.css\?v=7/, `Missing ?v=7 on CSS in ${page}`);
+    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=7"/, `Missing ?v=7 module script in ${page}`);
 
     // Verify no duplicate IDs inside each page
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
@@ -71,7 +71,7 @@ test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme s
     const code = fs.readFileSync(path.join(ROOT, rel), "utf8");
     for (const m of code.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
       const spec = m[1];
-      assert.match(spec, /\?v=6$/, `Import missing ?v=6 in ${rel}: ${spec}`);
+      assert.match(spec, /\?v=7$/, `Import missing ?v=7 in ${rel}: ${spec}`);
       const target = path.resolve(path.dirname(path.join(ROOT, rel)), spec.split("?")[0]);
       assert.equal(fs.existsSync(target), true, `Broken import in ${rel}: ${spec}`);
     }
@@ -86,8 +86,8 @@ test("zero emojis across HTML, CSS, and JS modules", () => {
   }
 });
 
-test("all 11 food icons and UI icons have aria-hidden SVGs", () => {
-  assert.equal(TYPE_LIST.length, 11);
+test("all 14 food icons and UI icons have aria-hidden SVGs", () => {
+  assert.equal(TYPE_LIST.length, 14);
   for (const t of TYPE_LIST) {
     assert.match(getTypeIcon(t), /^<svg[\s\S]*aria-hidden="true"[\s\S]*<\/svg>$/);
   }
@@ -133,12 +133,17 @@ test("core logic: escaping, URL filters, safeReturnUrl, IDs, coordinates, shop l
   assert.ok(SEED.length >= 200, `Expected real OSM dataset (>=200), got ${SEED.length}`);
   const validAreas = new Set(AREAS.map((a) => a.id));
   const validTypes = new Set(TYPE_LIST);
+  let otherCount = 0;
   for (const s of SEED) {
     assert.ok(s.name && s.name.trim().length > 0);
+    assert.equal(/搬遷|歇業|停業|倒閉/.test(s.name), false, `Closed/moved shop leaked: ${s.name}`);
     assert.ok(validAreas.has(s.area), `Invalid area: ${s.area}`);
     assert.ok(validTypes.has(s.type), `Invalid type: ${s.type}`);
     assert.ok(s.distM <= 2000, `Out of 2km range: ${s.name} (${s.distM}m)`);
+    assert.match(buildMapsUrl(s.name, s.area, s.addr || ""), /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
+    if (s.type === "其他") otherCount++;
   }
+  assert.ok(otherCount <= 25, `Too many uncategorized shops: ${otherCount}`);
   assert.ok(filterShops(allShops(st), { query: "小李川菜" }).length >= 1);
 });
 
@@ -175,4 +180,10 @@ test("CSS safety and JS lifecycle hooks", () => {
   assert.match(exploreJs, /showModal\(\)/);
   assert.match(exploreJs, /isComposing/);
   assert.match(exploreJs, /pageshow/);
+
+  const mapHtml = fs.readFileSync(path.join(ROOT, "map.html"), "utf8");
+  assert.match(mapHtml, /unpkg\.com\/maplibre-gl@5\.1\.0\/dist\/maplibre-gl\.css/);
+  assert.match(mapHtml, /unpkg\.com\/maplibre-gl@5\.1\.0\/dist\/maplibre-gl\.js/);
+  assert.match(mapHtml, /integrity="sha384-[A-Za-z0-9+/=]+"/);
+  assert.match(mapHtml, /crossorigin="anonymous"/);
 });

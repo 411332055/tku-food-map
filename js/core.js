@@ -1,4 +1,4 @@
-import { DATA_META, SEED } from "./shops-data.js?v=6";
+import { DATA_META, SEED } from "./shops-data.js?v=7";
 
 export { DATA_META, SEED };
 
@@ -19,16 +19,19 @@ export const AREAS = [
 ];
 
 export const TYPE_LIST = [
-  "便當/自助餐",
+  "便當/簡餐",
   "燒臘",
   "麵食/水餃",
   "小吃",
   "火鍋",
   "炭烤/宵夜",
-  "早餐/速食",
+  "早午餐/速食",
   "甜品/冰品",
   "素食",
-  "飲料",
+  "飲料/咖啡",
+  "熱炒/台菜",
+  "牛排/鐵板燒",
+  "異國/日式",
   "其他",
 ];
 
@@ -70,7 +73,11 @@ export function esc(str) {
 export function buildMapsUrl(name, area, addr = "") {
   const url = new URL("https://www.google.com/maps/search/");
   url.searchParams.set("api", "1");
-  const place = addr ? `淡水區${addr}` : `淡江 ${areaName(area)}`;
+  const place = addr
+    ? `新北市淡水區${addr}`
+    : area === "old"
+      ? "新北市淡水區 淡水老街"
+      : "新北市淡水區 淡江";
   url.searchParams.set("query", `${name} ${place}`.trim());
   return url.toString();
 }
@@ -122,9 +129,14 @@ export function safeReturnUrl(rawFrom) {
 export function allShops(store) {
   const hiddenSet = new Set(Array.isArray(store?.hidden) ? store.hidden : []);
   const ratings = store?.ratings && typeof store.ratings === "object" ? store.ratings : {};
+  const prices = store?.prices && typeof store.prices === "object" ? store.prices : {};
   const mine = Array.isArray(store?.mine) ? store.mine : [];
   return SEED.filter((s) => !hiddenSet.has(s.id))
-    .map((s) => ({ ...s, rating: Number(ratings[s.id]) || 0 }))
+    .map((s) => ({
+      ...s,
+      rating: Number(ratings[s.id]) || 0,
+      price: typeof prices[s.id] === "string" && PRICE_SET.has(prices[s.id]) ? prices[s.id] : s.price || "",
+    }))
     .concat(mine);
 }
 
@@ -132,11 +144,16 @@ export function findShopById(store, id) {
   if (!id || typeof id !== "string") return { status: "missing", shop: null };
   const hiddenSet = new Set(Array.isArray(store?.hidden) ? store.hidden : []);
   const ratings = store?.ratings && typeof store.ratings === "object" ? store.ratings : {};
+  const prices = store?.prices && typeof store.prices === "object" ? store.prices : {};
   const seed = SEED.find((s) => s.id === id);
   if (seed) {
     return {
       status: hiddenSet.has(seed.id) ? "hidden" : "found",
-      shop: { ...seed, rating: Number(ratings[seed.id]) || 0 },
+      shop: {
+        ...seed,
+        rating: Number(ratings[seed.id]) || 0,
+        price: typeof prices[seed.id] === "string" && PRICE_SET.has(prices[seed.id]) ? prices[seed.id] : seed.price || "",
+      },
     };
   }
   const mine = (Array.isArray(store?.mine) ? store.mine : []).find((m) => m.id === id);
@@ -203,13 +220,14 @@ export function validateImportPayload(rawText) {
 
   const mineRaw = parsed.mine === undefined ? [] : parsed.mine;
   const ratingsRaw = parsed.ratings === undefined ? {} : parsed.ratings;
+  const pricesRaw = parsed.prices === undefined ? {} : parsed.prices;
   const hiddenRaw = parsed.hidden === undefined ? [] : parsed.hidden;
 
   if (!Array.isArray(mineRaw) || mineRaw.length > 500) {
     return { ok: false, error: "自訂店家格式錯誤或筆數過多" };
   }
-  if (!isPlainObj(ratingsRaw) || !Array.isArray(hiddenRaw) || hiddenRaw.length > 500) {
-    return { ok: false, error: "評分或隱藏清單格式錯誤" };
+  if (!isPlainObj(ratingsRaw) || !isPlainObj(pricesRaw) || !Array.isArray(hiddenRaw) || hiddenRaw.length > 500) {
+    return { ok: false, error: "評分、價格或隱藏清單格式錯誤" };
   }
 
   const cleanMine = [];
@@ -250,12 +268,20 @@ export function validateImportPayload(rawText) {
     }
   }
 
+  const cleanPrices = Object.create(null);
+  for (const [k, v] of Object.entries(pricesRaw)) {
+    if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+    if (BUILTIN_ID_RE.test(k) && typeof v === "string" && PRICE_SET.has(v)) {
+      cleanPrices[k] = v;
+    }
+  }
+
   const cleanHidden = Array.from(
     new Set(hiddenRaw.filter((id) => typeof id === "string" && BUILTIN_ID_RE.test(id)))
   );
 
   return {
     ok: true,
-    data: { version: SCHEMA_VERSION, mine: cleanMine, ratings: { ...cleanRatings }, hidden: cleanHidden },
+    data: { version: SCHEMA_VERSION, mine: cleanMine, ratings: { ...cleanRatings }, prices: { ...cleanPrices }, hidden: cleanHidden },
   };
 }

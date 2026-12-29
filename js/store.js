@@ -1,18 +1,19 @@
-import { SCHEMA_VERSION, STORAGE_KEY, THEME_KEY } from "./core.js?v=6";
+import { SCHEMA_VERSION, STORAGE_KEY, THEME_KEY } from "./core.js?v=7";
 
-let memoryStore = { version: SCHEMA_VERSION, mine: [], ratings: {}, hidden: [] };
+let memoryStore = { version: SCHEMA_VERSION, mine: [], ratings: {}, prices: {}, hidden: [] };
 let storageAvailable = true;
 const storeListeners = new Set();
 const themeListeners = new Set();
 
 function normalizeStore(raw) {
   if (!raw || typeof raw !== "object") {
-    return { version: SCHEMA_VERSION, mine: [], ratings: {}, hidden: [] };
+    return { version: SCHEMA_VERSION, mine: [], ratings: {}, prices: {}, hidden: [] };
   }
   return {
     version: SCHEMA_VERSION,
     mine: Array.isArray(raw.mine) ? raw.mine : [],
     ratings: raw.ratings && typeof raw.ratings === "object" ? { ...raw.ratings } : {},
+    prices: raw.prices && typeof raw.prices === "object" ? { ...raw.prices } : {},
     hidden: Array.isArray(raw.hidden) ? raw.hidden : [],
   };
 }

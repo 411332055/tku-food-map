@@ -9,10 +9,10 @@ import {
   esc,
   newShopId,
   validateImportPayload,
-} from "../core.js?v=6";
-import { getUiIcon } from "../icons.js?v=6";
-import { initLayout } from "../layout.js?v=6";
-import { loadStore, mutateStore, subscribeStore } from "../store.js?v=6";
+} from "../core.js?v=7";
+import { getUiIcon } from "../icons.js?v=7";
+import { initLayout } from "../layout.js?v=7";
+import { loadStore, mutateStore, subscribeStore } from "../store.js?v=7";
 
 const $ = (id) => document.getElementById(id);
 const selectedTags = new Set();
@@ -165,6 +165,7 @@ function init() {
     const { ok } = mutateStore((s) => {
       s.mine = res.data.mine;
       s.ratings = res.data.ratings;
+      s.prices = res.data.prices || {};
       s.hidden = res.data.hidden;
     });
     $("backupOk").textContent = ok
