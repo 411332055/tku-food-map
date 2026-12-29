@@ -8,10 +8,10 @@ import {
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=8";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=8";
-import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=8";
-import { loadStore, subscribeStore } from "../store.js?v=8";
+} from "../core.js?v=9";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=9";
+import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=9";
+import { loadStore, subscribeStore } from "../store.js?v=9";
 
 const $ = (id) => document.getElementById(id);
 
@@ -89,7 +89,7 @@ function renderPick(x) {
   const qs = filtersToSearchParams(filters).toString();
   const fromParam = encodeURIComponent(qs ? `./draw.html?${qs}` : "./draw.html");
   const mapsUrl = buildMapsUrl(x.name, x.area, x.addr || "");
-  const priceText = x.price ? x.price : "價位待補";
+  const priceText = x.price ? (x.priceNote ? `${x.price}（${x.priceNote}）` : x.price) : "價位待補";
   $("resultBox").innerHTML = `
     <div class="result-badge ${badgeToneClass(x.type)}">${getTypeIcon(x.type).replace('class="ico"', 'class="ico ico-xl"')}</div>
     <h2>${esc(x.name)}</h2>

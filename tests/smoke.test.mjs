@@ -44,7 +44,7 @@ test("MPA file structure exists and obsolete SPA files removed", () => {
   }
 });
 
-test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=8", () => {
+test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=9", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
   assert.equal(manifest.start_url, "./index.html");
   assert.equal(manifest.scope, "./");
@@ -59,8 +59,8 @@ test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme s
       `Theme script must precede CSS in ${page}`
     );
     assert.match(html, /content="#e05a33"/, `theme-color mismatch in ${page}`);
-    assert.match(html, /css\/app\.css\?v=8/, `Missing ?v=8 on CSS in ${page}`);
-    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=8"/, `Missing ?v=8 module script in ${page}`);
+    assert.match(html, /css\/app\.css\?v=9/, `Missing ?v=9 on CSS in ${page}`);
+    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=9"/, `Missing ?v=9 module script in ${page}`);
 
     // Verify no duplicate IDs inside each page
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
@@ -71,7 +71,7 @@ test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme s
     const code = fs.readFileSync(path.join(ROOT, rel), "utf8");
     for (const m of code.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
       const spec = m[1];
-      assert.match(spec, /\?v=8$/, `Import missing ?v=8 in ${rel}: ${spec}`);
+      assert.match(spec, /\?v=9$/, `Import missing ?v=9 in ${rel}: ${spec}`);
       const target = path.resolve(path.dirname(path.join(ROOT, rel)), spec.split("?")[0]);
       assert.equal(fs.existsSync(target), true, `Broken import in ${rel}: ${spec}`);
     }
@@ -143,8 +143,65 @@ test("core logic: escaping, URL filters, safeReturnUrl, IDs, coordinates, shop l
     assert.match(buildMapsUrl(s.name, s.area, s.addr || ""), /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=/);
     if (s.type === "其他") otherCount++;
   }
-  assert.ok(otherCount <= 25, `Too many uncategorized shops: ${otherCount}`);
+  assert.ok(otherCount <= 5, `Too many uncategorized shops: ${otherCount}`);
   assert.ok(filterShops(allShops(st), { query: "小李川菜" }).length >= 1);
+
+  // Verified accuracy regressions: no closed shops, exact categories, verified prices only
+  const byId = new Map(SEED.map((s) => [s.id, s]));
+  for (const closedId of [
+    "osmn4507662407",
+    "osmn3034395534",
+    "osmn4044252559",
+    "osmn2913782460",
+    "osmn3008371865",
+    "osmn2913815731",
+  ]) {
+    assert.equal(byId.has(closedId), false, `Confirmed closed shop leaked: ${closedId}`);
+  }
+
+  const expectedTypes = {
+    osmn2913763801: "麵食/水餃",
+    osmn8385313641: "麵食/水餃",
+    osmn8385313636: "麵食/水餃",
+    osmn8385313383: "麵食/水餃",
+    osmn8385313280: "麵食/水餃",
+    osmn5492422203: "牛排/鐵板燒",
+    osmn2925742715: "牛排/鐵板燒",
+    osmn2912299801: "牛排/鐵板燒",
+    osmn6370052772: "牛排/鐵板燒",
+    osmn10686882866: "小吃",
+    osmn7271312501: "小吃",
+    osmn3664549468: "小吃",
+    osmn10686882857: "便當/簡餐",
+    osmn2925741403: "便當/簡餐",
+    osmn8776581481: "便當/簡餐",
+    osmn3019446233: "早午餐/速食",
+    osmn3008120133: "甜品/冰品",
+    osmn4489678290: "甜品/冰品",
+    osmn2914011276: "異國/日式",
+    osmn3066154833: "飲料/咖啡",
+  };
+  for (const [id, wantType] of Object.entries(expectedTypes)) {
+    assert.equal(byId.get(id)?.type, wantType, `Wrong type for ${id}`);
+  }
+
+  const validPrices = new Set(["", "平價", "中等", "偏高"]);
+  let pricedCount = 0;
+  for (const s of SEED) {
+    assert.ok(validPrices.has(s.price), `Invalid price tier on ${s.name}: ${s.price}`);
+    if (s.price) {
+      pricedCount++;
+      assert.ok(s.priceSource, `Verified priced shop missing priceSource: ${s.name}`);
+    }
+  }
+  assert.ok(pricedCount >= 60, `Expected >=60 verified priced shops, got ${pricedCount}`);
+
+  // Custom user price override clears stale seed priceNote
+  const customStore = { mine: [], ratings: {}, prices: { osmn2914010813: "偏高" }, hidden: [] };
+  const overridden = findShopById(customStore, "osmn2914010813").shop;
+  assert.equal(overridden.price, "偏高");
+  assert.equal(overridden.priceNote, "");
+  assert.equal(overridden.priceSource, "使用者自行標記");
 });
 
 test("validateImportPayload enforces strict schema", () => {

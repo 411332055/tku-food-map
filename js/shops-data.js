@@ -1,4 +1,5 @@
 // Generated from OpenStreetMap Overpass API ((c) OpenStreetMap contributors, ODbL)
+// Verified overrides applied from data/verified-overrides.json
 export const DATA_META = {
   "source": "OpenStreetMap",
   "license": "ODbL",
@@ -8,7 +9,9 @@ export const DATA_META = {
   ],
   "radiusM": 2000,
   "fetchedAt": "2026-12-29",
-  "count": 419
+  "count": 413,
+  "verifiedAt": "2026-12-29",
+  "pricedCount": 91
 };
 
 export const SEED = [
@@ -17,7 +20,7 @@ export const SEED = [
     "name": "小李川菜",
     "area": "sy",
     "type": "熱炒/台菜",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "水源街二段40號 · 距校約 173m",
     "addr": "水源街二段40號",
@@ -27,7 +30,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $100–150（白飯湯品可續）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn5405206186",
@@ -68,7 +73,7 @@ export const SEED = [
     "name": "永和豆漿大王",
     "area": "sy",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "平價",
     "tags": [
       "宵夜"
     ],
@@ -80,14 +85,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "燒餅／包子／豆漿約 $20–50",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3009819436",
     "name": "黃師傅餐坊",
     "area": "xf",
     "type": "便當/簡餐",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "學府路160號 · 距校約 212m",
     "addr": "學府路160號",
@@ -97,7 +104,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "均消約 $100–180",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn4571567730",
@@ -134,28 +143,11 @@ export const SEED = [
     "t": 0
   },
   {
-    "id": "osmn2913782460",
-    "name": "藍石頭咖啡館",
-    "area": "sy",
-    "type": "飲料/咖啡",
-    "price": "",
-    "tags": [],
-    "note": "水源街二段56號 · 距校約 221m",
-    "addr": "水源街二段56號",
-    "lat": 25.17385,
-    "lng": 121.450872,
-    "distM": 221,
-    "src": "OpenStreetMap",
-    "seed": true,
-    "rating": 0,
-    "t": 0
-  },
-  {
     "id": "osmn3009819638",
     "name": "池王冠",
     "area": "xf",
     "type": "便當/簡餐",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "學府路187號 · 距校約 235m",
     "addr": "學府路187號",
@@ -165,14 +157,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $80–120",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2927145124",
     "name": "呷子園",
     "area": "xf",
     "type": "便當/簡餐",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "學府路189號 · 距校約 241m",
     "addr": "學府路189號",
@@ -182,14 +176,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $85–130（白飯免費續）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2888548301",
     "name": "茶旅",
     "area": "dxc",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "大忠街163號 · 距校約 244m · 營業 12:00-21:00",
     "addr": "大忠街163號",
@@ -199,14 +195,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "手搖飲約 $35–70",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2927145125",
     "name": "多朗克美式早餐",
     "area": "xf",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "學府路162號 · 距校約 247m",
     "addr": "學府路162號",
@@ -216,14 +214,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "單點 $45–80（套餐 $185–235）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3009832333",
     "name": "香港大原燒臘/韋爸快餐",
     "area": "xf",
     "type": "燒臘",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "學府路193號 · 距校約 251m",
     "addr": "學府路193號",
@@ -233,14 +233,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "燒臘便當約 $115–125+",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn5492422205",
     "name": "香豆富",
     "area": "xf",
     "type": "小吃",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "學府路171號 · 距校約 254m",
     "addr": "學府路171號",
@@ -250,7 +252,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $80 左右",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn8073625756",
@@ -276,7 +280,7 @@ export const SEED = [
     "name": "中日和風飯館",
     "area": "xf",
     "type": "異國/日式",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "學府路184號 · 距校約 267m",
     "addr": "學府路184號",
@@ -286,14 +290,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "丼飯／炒飯約 $160–220",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn7271312497",
     "name": "超猛的小火鍋壽喜燒",
     "area": "xf",
     "type": "火鍋",
-    "price": "",
+    "price": "偏高",
     "tags": [],
     "note": "學府路130號 · 距校約 268m",
     "addr": "學府路130號",
@@ -303,7 +309,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋物約 $360–690（含自助吧）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3008378779",
@@ -326,8 +334,8 @@ export const SEED = [
     "id": "osmn2913712503",
     "name": "吃呼義料",
     "area": "bx",
-    "type": "麵食/水餃",
-    "price": "",
+    "type": "異國/日式",
+    "price": "平價",
     "tags": [],
     "note": "北新路182巷21弄13號 · 距校約 281m",
     "addr": "北新路182巷21弄13號",
@@ -337,16 +345,18 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "百元上下（湯飲暢飲）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3073125433",
     "name": "一級棒碳烤",
     "area": "xf",
     "type": "炭烤/宵夜",
-    "price": "",
+    "price": "平價",
     "tags": [],
-    "note": "學府路192號 · 距校約 283m",
+    "note": "學府路192號 · 距校約 283m · 現多稱「烤了沒 淡大店」",
     "addr": "學府路192號",
     "lat": 25.17618,
     "lng": 121.446688,
@@ -354,7 +364,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "串燒單品多為 $20–50（海鮮另計）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn8013022440",
@@ -377,8 +389,8 @@ export const SEED = [
     "id": "osmn3008120133",
     "name": "九嬸婆古早味",
     "area": "bx",
-    "type": "小吃",
-    "price": "",
+    "type": "甜品/冰品",
+    "price": "平價",
     "tags": [],
     "note": "北新路182巷21弄20號 · 距校約 298m",
     "addr": "北新路182巷21弄20號",
@@ -388,14 +400,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "豆花／刨冰／甜湯約 $40–80",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn5492505432",
     "name": "CoCo都可",
     "area": "bx",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "北新路182巷21弄3號 · 距校約 300m",
     "addr": "北新路182巷21弄3號",
@@ -405,14 +419,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $30–75",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2913782976",
     "name": "宵夜500",
     "area": "sy",
     "type": "炭烤/宵夜",
-    "price": "",
+    "price": "平價",
     "tags": [
       "宵夜"
     ],
@@ -424,14 +440,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "便當約 $95–135，麵食 $60–80",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3008120233",
     "name": "文化大學牛肉拌麵",
     "area": "bx",
     "type": "麵食/水餃",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "北新路182巷21弄18號 · 距校約 301m",
     "addr": "北新路182巷21弄18號",
@@ -441,14 +459,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $160–250",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2913715001",
     "name": "高岩日式屋",
     "area": "bx",
     "type": "異國/日式",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "北新路182巷21弄16號 · 距校約 305m",
     "addr": "北新路182巷21弄16號",
@@ -458,7 +478,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $100–200",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn8013022441",
@@ -481,8 +503,8 @@ export const SEED = [
     "id": "osmn2913763801",
     "name": "八方雲集",
     "area": "xf",
-    "type": "早午餐/速食",
-    "price": "",
+    "type": "麵食/水餃",
+    "price": "平價",
     "tags": [],
     "note": "學府路104號 · 距校約 307m · 營業 10:30-20:30",
     "addr": "學府路104號",
@@ -492,14 +514,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋貼／水餃 $7 起（湯 $35）",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn5492422203",
     "name": "牛狀元牛排",
     "area": "dxc",
-    "type": "飲料/咖啡",
-    "price": "",
+    "type": "牛排/鐵板燒",
+    "price": "中等",
     "tags": [],
     "note": "大忠街135號 · 距校約 307m",
     "addr": "大忠街135號",
@@ -509,14 +533,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "排餐約 $260–390",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn9214256550",
     "name": "虎呷飯",
     "area": "xf",
     "type": "便當/簡餐",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "學府路136巷18號 · 距校約 311m · 營業 11:00-21:00; We[2,4] off",
     "addr": "學府路136巷18號",
@@ -526,14 +552,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "主餐便當約 $100–160",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2913712601",
     "name": "川霸子麻辣燙",
     "area": "bx",
     "type": "炭烤/宵夜",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "北新路182巷39號 · 距校約 319m",
     "addr": "北新路182巷39號",
@@ -543,14 +571,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "夾料計價約 $100–200",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2913712402",
     "name": "香港滄州燒臘",
     "area": "bx",
     "type": "燒臘",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "北新路182巷33號 · 距校約 324m",
     "addr": "北新路182巷33號",
@@ -560,31 +590,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
-  },
-  {
-    "id": "osmn3008371865",
-    "name": "大順小吃",
-    "area": "yz",
-    "type": "小吃",
-    "price": "",
-    "tags": [],
-    "note": "英專路128號 · 距校約 325m",
-    "addr": "英專路128號",
-    "lat": 25.172587,
-    "lng": 121.44636,
-    "distM": 325,
-    "src": "OpenStreetMap",
-    "seed": true,
-    "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $110–140",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2912527402",
     "name": "吳師傅魯味",
     "area": "sy",
     "type": "炭烤/宵夜",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "水源街二段102號 · 距校約 341m",
     "addr": "水源街二段102號",
@@ -594,14 +609,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "單品 $20–45 起",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn5492505435",
     "name": "大學城素食",
     "area": "bx",
     "type": "素食",
-    "price": "",
+    "price": "平價",
     "tags": [
       "素食可"
     ],
@@ -613,14 +630,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "素食便當約 $60–80",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2912531701",
     "name": "財哥燒臘",
     "area": "sy",
     "type": "燒臘",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "水源街二段74巷27號 · 距校約 345m",
     "addr": "水源街二段74巷27號",
@@ -630,7 +649,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "外送參考套餐約 $165–205",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2938543363",
@@ -653,7 +674,7 @@ export const SEED = [
     "id": "osmn3019446233",
     "name": "噴火龍碳烤三明治",
     "area": "bx",
-    "type": "炭烤/宵夜",
+    "type": "早午餐/速食",
     "price": "",
     "tags": [],
     "note": "北新路182巷3弄16號 · 距校約 349m",
@@ -671,7 +692,7 @@ export const SEED = [
     "name": "珍寶港式燒臘",
     "area": "bx",
     "type": "燒臘",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "北新路182巷17號 · 距校約 353m",
     "addr": "北新路182巷17號",
@@ -681,14 +702,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "燒臘便當約 $115–125+",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2927228201",
     "name": "Subway",
     "area": "bx",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "北新路182巷80號 · 距校約 356m",
     "addr": "北新路182巷80號",
@@ -698,7 +721,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "6 吋單點 $92–157",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn9093574357",
@@ -755,7 +780,7 @@ export const SEED = [
     "id": "osmn4120113251",
     "name": "黑澤貓",
     "area": "dxc",
-    "type": "早午餐/速食",
+    "type": "其他",
     "price": "",
     "tags": [],
     "note": "北新路184巷 · 距校約 370m",
@@ -873,23 +898,6 @@ export const SEED = [
     "t": 0
   },
   {
-    "id": "osmn4044252559",
-    "name": "巴黎香",
-    "area": "bx",
-    "type": "飲料/咖啡",
-    "price": "",
-    "tags": [],
-    "note": "北新路184巷 · 距校約 400m",
-    "addr": "北新路184巷",
-    "lat": 25.177479,
-    "lng": 121.451021,
-    "distM": 400,
-    "src": "OpenStreetMap",
-    "seed": true,
-    "rating": 0,
-    "t": 0
-  },
-  {
     "id": "osmn4120113248",
     "name": "滷獲至飽",
     "area": "bx",
@@ -961,7 +969,7 @@ export const SEED = [
     "id": "osmn4120112795",
     "name": "柴廚",
     "area": "bx",
-    "type": "其他",
+    "type": "早午餐/速食",
     "price": "",
     "tags": [],
     "note": "北新路184巷 · 距校約 410m · 營業 Mo-Su 10:00-18:00",
@@ -996,7 +1004,7 @@ export const SEED = [
     "name": "三媽臭臭鍋",
     "area": "sy",
     "type": "火鍋",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "水源街一段87號 · 距校約 415m",
     "addr": "水源街一段87號",
@@ -1006,14 +1014,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋物 $170–220",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn3042697233",
     "name": "讚不絕口風味小火鍋",
     "area": "sy",
     "type": "火鍋",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "水源街一段78號 · 距校約 415m",
     "addr": "水源街一段78號",
@@ -1023,14 +1033,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋物 $170–220",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2932698804",
     "name": "大呼過癮臭臭鍋",
     "area": "sy",
     "type": "火鍋",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "水源街一段76號 · 距校約 420m",
     "addr": "水源街一段76號",
@@ -1040,14 +1052,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋物 $179–299（含自助吧）",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn8385313641",
     "name": "八方雲集",
     "area": "bx",
-    "type": "早午餐/速食",
-    "price": "",
+    "type": "麵食/水餃",
+    "price": "平價",
     "tags": [],
     "note": "北新路122號 · 距校約 428m",
     "addr": "北新路122號",
@@ -1057,13 +1071,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋貼／水餃 $7 起（湯 $35）",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn7271312501",
     "name": "萬華莊家班麻油雞",
     "area": "yz",
-    "type": "燒臘",
+    "type": "小吃",
     "price": "",
     "tags": [],
     "note": "英專路84號 · 距校約 444m",
@@ -1150,7 +1166,7 @@ export const SEED = [
     "id": "osmn2914011276",
     "name": "梅英の店",
     "area": "xf",
-    "type": "其他",
+    "type": "異國/日式",
     "price": "",
     "tags": [],
     "note": "鄧公路31巷1號 · 距校約 481m",
@@ -1184,7 +1200,7 @@ export const SEED = [
     "id": "osmn5295481262",
     "name": "參食",
     "area": "old",
-    "type": "其他",
+    "type": "便當/簡餐",
     "price": "",
     "tags": [],
     "note": "仁愛街18巷1號 · 距校約 487m",
@@ -1286,7 +1302,7 @@ export const SEED = [
     "id": "osmn2913978645",
     "name": "異嗑堂",
     "area": "old",
-    "type": "早午餐/速食",
+    "type": "異國/日式",
     "price": "",
     "tags": [],
     "note": "仁愛街18巷12號 · 距校約 505m",
@@ -1320,7 +1336,7 @@ export const SEED = [
     "id": "osmn2913975303",
     "name": "辜媽媽藥燉排骨",
     "area": "old",
-    "type": "便當/簡餐",
+    "type": "小吃",
     "price": "",
     "tags": [],
     "note": "仁愛街18巷8號 · 距校約 506m",
@@ -1354,8 +1370,8 @@ export const SEED = [
     "id": "osmn8385313636",
     "name": "八方雲集",
     "area": "yz",
-    "type": "早午餐/速食",
-    "price": "",
+    "type": "麵食/水餃",
+    "price": "平價",
     "tags": [],
     "note": "英專路59號 · 距校約 507m",
     "addr": "英專路59號",
@@ -1365,7 +1381,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋貼／水餃 $7 起（湯 $35）",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn4440014669",
@@ -1563,7 +1581,7 @@ export const SEED = [
     "name": "CoCo都可",
     "area": "old",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "清水街14號 · 距校約 565m",
     "addr": "清水街14號",
@@ -1573,7 +1591,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $30–75",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn3002141070",
@@ -1732,8 +1752,8 @@ export const SEED = [
     "id": "osmn8385313383",
     "name": "八方雲集",
     "area": "dxc",
-    "type": "早午餐/速食",
-    "price": "",
+    "type": "麵食/水餃",
+    "price": "平價",
     "tags": [],
     "note": "大忠街8號 · 距校約 607m",
     "addr": "大忠街8號",
@@ -1743,7 +1763,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋貼／水餃 $7 起（湯 $35）",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2912275102",
@@ -1835,7 +1857,7 @@ export const SEED = [
     "name": "愛烤愛對囉 淡水店",
     "area": "old",
     "type": "炭烤/宵夜",
-    "price": "",
+    "price": "偏高",
     "tags": [],
     "note": "清水街48號 · 距校約 631m",
     "addr": "清水街48號",
@@ -1845,7 +1867,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "吃到飽 $499–839+10%",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2912242163",
@@ -1973,7 +1997,7 @@ export const SEED = [
     "name": "肯德基",
     "area": "sy",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "中山北路一段151號 · 距校約 661m",
     "addr": "中山北路一段151號",
@@ -1983,7 +2007,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "個人餐 $145–175（XL $213–256）",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn3036853433",
@@ -2179,7 +2205,7 @@ export const SEED = [
     "name": "麥當勞",
     "area": "sy",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "中山北路一段105號 · 距校約 680m",
     "addr": "中山北路一段105號",
@@ -2189,13 +2215,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "超值全餐約 $117–148+",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn10686882857",
     "name": "滬美自助餐",
     "area": "sy",
-    "type": "早午餐/速食",
+    "type": "便當/簡餐",
     "price": "",
     "tags": [],
     "note": "中山北路一段78號 · 距校約 681m · 營業 Mo-Su 10:30-14:00,16:00-20:00",
@@ -2212,7 +2240,7 @@ export const SEED = [
     "id": "osmn10686882860",
     "name": "二月拉麵",
     "area": "sy",
-    "type": "異國/日式",
+    "type": "麵食/水餃",
     "price": "",
     "tags": [],
     "note": "中山北路一段74號 · 距校約 684m · 營業 Mo,We-Su 11:00-14:00, 17:00-21:0",
@@ -2249,7 +2277,7 @@ export const SEED = [
     "name": "石二鍋",
     "area": "old",
     "type": "火鍋",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "中山路8號 · 距校約 689m · 營業 Mo-Su 11:30-21:00",
     "addr": "中山路8號",
@@ -2259,14 +2287,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋物 $249–329",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2908655527",
     "name": "勝博殿",
     "area": "old",
     "type": "異國/日式",
-    "price": "",
+    "price": "偏高",
     "tags": [
       "宵夜"
     ],
@@ -2278,13 +2308,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "套餐約 $330–560+10%",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2912242179",
     "name": "彩日式拉麵",
     "area": "yz",
-    "type": "異國/日式",
+    "type": "麵食/水餃",
     "price": "",
     "tags": [],
     "note": "英專路2巷5號 · 距校約 692m",
@@ -2302,7 +2334,7 @@ export const SEED = [
     "name": "福勝亭",
     "area": "yz",
     "type": "異國/日式",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "英專路6號 · 距校約 694m",
     "addr": "英專路6號",
@@ -2312,7 +2344,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "定食 $245–305（飯湯菜免費續）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn7271149973",
@@ -2352,7 +2386,7 @@ export const SEED = [
     "id": "osmn10686882866",
     "name": "阿鳳阿給",
     "area": "sy",
-    "type": "甜品/冰品",
+    "type": "小吃",
     "price": "",
     "tags": [],
     "note": "中山北路一段64號 · 距校約 694m · 營業 Mo-Su 05:00-16:30",
@@ -2369,8 +2403,8 @@ export const SEED = [
     "id": "osmn2925741403",
     "name": "吉野家",
     "area": "old",
-    "type": "早午餐/速食",
-    "price": "",
+    "type": "便當/簡餐",
+    "price": "平價",
     "tags": [],
     "note": "中山路16號 · 距校約 698m",
     "addr": "中山路16號",
@@ -2380,14 +2414,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "牛丼小/中/大 $89／$99／$129",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn10686882868",
     "name": "起家雞",
     "area": "sy",
     "type": "炭烤/宵夜",
-    "price": "",
+    "price": "偏高",
     "tags": [
       "宵夜"
     ],
@@ -2399,14 +2435,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "全雞約 $599／獨享去骨 $319–349",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2908658314",
     "name": "魔法咖哩",
     "area": "old",
     "type": "便當/簡餐",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "中山路8號 · 距校約 709m · 營業 Mo-Th 11:30-15:30,17:00-21:00; F",
     "addr": "中山路8號",
@@ -2416,14 +2454,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "單點約 $280–340（可免費續飯醬）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2908660968",
     "name": "瓦城泰國料理",
     "area": "old",
     "type": "異國/日式",
-    "price": "",
+    "price": "偏高",
     "tags": [],
     "note": "中山路8號 · 距校約 710m · 營業 Mo-Fr 11:00-14:30,17:00-21:30; S",
     "addr": "中山路8號",
@@ -2433,7 +2473,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "聚餐均消約 $600–900/人",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3048423133",
@@ -2457,7 +2499,7 @@ export const SEED = [
     "name": "摩斯漢堡",
     "area": "old",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "中正東路35號 · 距校約 716m",
     "addr": "中正東路35號",
@@ -2467,14 +2509,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "主餐升級套餐約 $175–190+",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn5403564287",
     "name": "路易莎咖啡",
     "area": "xf",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "學府路24號 · 距校約 719m",
     "addr": "學府路24號",
@@ -2484,7 +2528,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "咖啡約 $60–110",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2908573357",
@@ -2508,7 +2554,7 @@ export const SEED = [
     "name": "麥當勞",
     "area": "old",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "平價",
     "tags": [
       "宵夜"
     ],
@@ -2520,7 +2566,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "超值全餐約 $117–148+",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn5403564288",
@@ -2560,7 +2608,7 @@ export const SEED = [
     "id": "osmn2925742715",
     "name": "大塊牛排",
     "area": "old",
-    "type": "飲料/咖啡",
+    "type": "牛排/鐵板燒",
     "price": "",
     "tags": [],
     "note": "中正路32號 · 距校約 751m",
@@ -2594,7 +2642,7 @@ export const SEED = [
     "id": "osmn3031668333",
     "name": "鮮流坊",
     "area": "old",
-    "type": "其他",
+    "type": "異國/日式",
     "price": "",
     "tags": [],
     "note": "中正路34-1號 · 距校約 753m",
@@ -2680,7 +2728,7 @@ export const SEED = [
     "name": "Mister Donut",
     "area": "old",
     "type": "甜品/冰品",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "淡水老街 · 距校約 766m",
     "addr": "淡水老街",
@@ -2690,13 +2738,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "波堤約 $42–59",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3910209358",
     "name": "彩日式拉麵",
     "area": "old",
-    "type": "異國/日式",
+    "type": "麵食/水餃",
     "price": "",
     "tags": [],
     "note": "中正路56號 · 距校約 781m",
@@ -2750,7 +2800,7 @@ export const SEED = [
     "name": "黑殿飯店",
     "area": "old",
     "type": "便當/簡餐",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "中正路一段62巷8號 · 距校約 809m",
     "addr": "中正路一段62巷8號",
@@ -2760,7 +2810,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "排骨飯約 $130–160（麵／外送約 $150–241）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3031506635",
@@ -2835,7 +2887,7 @@ export const SEED = [
     "name": "星巴克",
     "area": "old",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "中等",
     "tags": [
       "宵夜"
     ],
@@ -2847,13 +2899,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "大杯美式 $115／那堤 $140–210",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2928818165",
     "name": "淡水壽司屋",
     "area": "old",
-    "type": "便當/簡餐",
+    "type": "異國/日式",
     "price": "",
     "tags": [],
     "note": "公明街87號 · 距校約 828m",
@@ -2955,8 +3009,8 @@ export const SEED = [
     "id": "osmn4062833890",
     "name": "繼光香香雞",
     "area": "old",
-    "type": "早午餐/速食",
-    "price": "",
+    "type": "炭烤/宵夜",
+    "price": "平價",
     "tags": [],
     "note": "淡水區公明街80號 · 距校約 844m",
     "addr": "淡水區公明街80號",
@@ -2966,7 +3020,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "L $130／XL $170",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn4068290489",
@@ -3041,7 +3097,7 @@ export const SEED = [
     "name": "乾杯燒肉居酒屋",
     "area": "old",
     "type": "炭烤/宵夜",
-    "price": "",
+    "price": "偏高",
     "tags": [
       "宵夜"
     ],
@@ -3053,13 +3109,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "均消約 $650–800/人+10%",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn13321019078",
     "name": "一小巷",
     "area": "bx",
-    "type": "其他",
+    "type": "麵食/水餃",
     "price": "",
     "tags": [],
     "note": "中山北路一段269號 · 距校約 869m",
@@ -3093,8 +3151,8 @@ export const SEED = [
     "id": "osmn2912299801",
     "name": "Tasty 西堤牛排",
     "area": "old",
-    "type": "飲料/咖啡",
-    "price": "",
+    "type": "牛排/鐵板燒",
+    "price": "偏高",
     "tags": [],
     "note": "中正路55號 · 距校約 904m",
     "addr": "中正路55號",
@@ -3104,7 +3162,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "經典套餐 $728+10%",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3660045046",
@@ -3229,7 +3289,7 @@ export const SEED = [
     "id": "osmn3066154833",
     "name": "G12",
     "area": "old",
-    "type": "其他",
+    "type": "飲料/咖啡",
     "price": "",
     "tags": [],
     "note": "中正路63號 · 距校約 948m",
@@ -3247,7 +3307,7 @@ export const SEED = [
     "name": "麥當勞",
     "area": "bx",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "新市一路三段151號 · 距校約 977m",
     "addr": "新市一路三段151號",
@@ -3257,7 +3317,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "超值全餐約 $117–148+",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn3031439533",
@@ -3298,7 +3360,7 @@ export const SEED = [
     "name": "淡水紅樓中餐廳",
     "area": "yz",
     "type": "熱炒/台菜",
-    "price": "",
+    "price": "偏高",
     "tags": [],
     "note": "三民街2巷6號 · 距校約 1012m",
     "addr": "三民街2巷6號",
@@ -3308,7 +3370,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "低消 $400（個人套餐 $580+／合菜 $600–800/人）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2927561201",
@@ -3331,7 +3395,7 @@ export const SEED = [
     "id": "osmn3048696033",
     "name": "I-La 音樂餐廳",
     "area": "old",
-    "type": "便當/簡餐",
+    "type": "熱炒/台菜",
     "price": "",
     "tags": [],
     "note": "中正路12巷1號 · 距校約 1017m",
@@ -3450,8 +3514,8 @@ export const SEED = [
     "id": "osmn8385313280",
     "name": "八方雲集",
     "area": "sy",
-    "type": "早午餐/速食",
-    "price": "",
+    "type": "麵食/水餃",
+    "price": "平價",
     "tags": [],
     "note": "新民街75號 · 距校約 1086m",
     "addr": "新民街75號",
@@ -3461,14 +3525,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋貼／水餃 $7 起（湯 $35）",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2180954216",
     "name": "百葉溫州大餛飩",
     "area": "old",
     "type": "麵食/水餃",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "中正路11巷106號 · 距校約 1089m · 營業 Mo-Su 14:00-16:30",
     "addr": "中正路11巷106號",
@@ -3478,13 +3544,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "大餛飩湯／雞腿單點各約 $100",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2912292001",
     "name": "Amanda",
     "area": "old",
-    "type": "其他",
+    "type": "飲料/咖啡",
     "price": "",
     "tags": [],
     "note": "中正路264號 · 距校約 1089m",
@@ -3572,7 +3640,7 @@ export const SEED = [
     "name": "英國奶奶",
     "area": "old",
     "type": "異國/日式",
-    "price": "",
+    "price": "偏高",
     "tags": [
       "素食可",
       "宵夜"
@@ -3585,7 +3653,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "主食 $328–498+10%（低消 $200）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2912366402",
@@ -3622,27 +3692,10 @@ export const SEED = [
     "t": 0
   },
   {
-    "id": "osmn4507662407",
-    "name": "小小麥",
-    "area": "dxc",
-    "type": "早午餐/速食",
-    "price": "",
-    "tags": [],
-    "note": "距校約 165m",
-    "addr": "",
-    "lat": 25.175819,
-    "lng": 121.449556,
-    "distM": 165,
-    "src": "OpenStreetMap",
-    "seed": true,
-    "rating": 0,
-    "t": 0
-  },
-  {
     "id": "osmn4489678290",
     "name": "小木屋鬆餅",
     "area": "dxc",
-    "type": "飲料/咖啡",
+    "type": "甜品/冰品",
     "price": "",
     "tags": [],
     "note": "距校約 172m",
@@ -3676,7 +3729,7 @@ export const SEED = [
     "id": "osmn4502075210",
     "name": "古今中外",
     "area": "dxc",
-    "type": "異國/日式",
+    "type": "飲料/咖啡",
     "price": "",
     "tags": [],
     "note": "距校約 215m",
@@ -3763,7 +3816,7 @@ export const SEED = [
     "id": "osmn2927137138",
     "name": "綠風小屋義麵館",
     "area": "sy",
-    "type": "麵食/水餃",
+    "type": "異國/日式",
     "price": "",
     "tags": [],
     "note": "距校約 262m",
@@ -3934,7 +3987,7 @@ export const SEED = [
     "name": "火鍋世家",
     "area": "bx",
     "type": "火鍋",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "距校約 297m",
     "addr": "",
@@ -3944,7 +3997,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "個人鍋約 $210–290+",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn4552365624",
@@ -3984,8 +4039,8 @@ export const SEED = [
     "id": "osmw295946611",
     "name": "藍白小鎮",
     "area": "dxc",
-    "type": "其他",
-    "price": "",
+    "type": "飲料/咖啡",
+    "price": "平價",
     "tags": [],
     "note": "距校約 302m",
     "addr": "",
@@ -3995,7 +4050,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "飲品／甜點 $45–100，輕食 $60–150",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3752360125",
@@ -4053,7 +4110,7 @@ export const SEED = [
     "name": "8鍋小火鍋",
     "area": "bx",
     "type": "火鍋",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "距校約 317m",
     "addr": "",
@@ -4063,7 +4120,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋物 $165–250",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmw459375757",
@@ -4087,7 +4146,7 @@ export const SEED = [
     "name": "50嵐",
     "area": "bx",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 318m",
     "addr": "",
@@ -4097,7 +4156,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $30–80",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2930799004",
@@ -4308,7 +4369,7 @@ export const SEED = [
     "name": "鮮茶道",
     "area": "bx",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 336m",
     "addr": "",
@@ -4318,7 +4379,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $40–75",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2941602401",
@@ -4342,7 +4405,7 @@ export const SEED = [
     "name": "大埔鐵板燒",
     "area": "yz",
     "type": "牛排/鐵板燒",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "距校約 349m",
     "addr": "",
@@ -4352,7 +4415,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "套餐約 $230–300",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn4571256565",
@@ -4392,7 +4457,7 @@ export const SEED = [
     "id": "osmn5558607622",
     "name": "樵居坊",
     "area": "dxc",
-    "type": "其他",
+    "type": "便當/簡餐",
     "price": "",
     "tags": [],
     "note": "距校約 354m",
@@ -4529,7 +4594,7 @@ export const SEED = [
     "name": "清心福全",
     "area": "bx",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 382m",
     "addr": "",
@@ -4539,7 +4604,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $30–90",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2913712501",
@@ -4953,7 +5020,7 @@ export const SEED = [
     "id": "osmn3412122193",
     "name": "炸老大",
     "area": "bx",
-    "type": "早午餐/速食",
+    "type": "炭烤/宵夜",
     "price": "",
     "tags": [],
     "note": "距校約 513m",
@@ -5109,7 +5176,7 @@ export const SEED = [
     "name": "CoCo都可",
     "area": "sy",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 618m",
     "addr": "",
@@ -5119,13 +5186,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $30–75",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn3664549468",
     "name": "稻草人雞排",
     "area": "yz",
-    "type": "飲料/咖啡",
+    "type": "小吃",
     "price": "",
     "tags": [],
     "note": "距校約 641m",
@@ -5194,7 +5263,7 @@ export const SEED = [
     "name": "讚不絕口小火鍋",
     "area": "sy",
     "type": "火鍋",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "距校約 659m",
     "addr": "",
@@ -5204,7 +5273,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋物 $170–220",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn5920151158",
@@ -5227,10 +5298,12 @@ export const SEED = [
     "id": "osmn2926975705",
     "name": "喜相逢",
     "area": "yz",
-    "type": "其他",
+    "type": "小吃",
     "price": "",
-    "tags": [],
-    "note": "距校約 666m",
+    "tags": [
+      "宵夜"
+    ],
+    "note": "距校約 666m · 24小時米粉湯・黑白切",
     "addr": "",
     "lat": 25.170533,
     "lng": 121.443847,
@@ -5349,7 +5422,7 @@ export const SEED = [
     "name": "肯德基",
     "area": "yz",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "距校約 699m",
     "addr": "",
@@ -5359,13 +5432,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "個人餐 $145–175（XL $213–256）",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2925737303",
     "name": "梅香雞",
     "area": "old",
-    "type": "早午餐/速食",
+    "type": "炭烤/宵夜",
     "price": "",
     "tags": [],
     "note": "距校約 705m",
@@ -5402,7 +5477,7 @@ export const SEED = [
     "name": "鮮茶道",
     "area": "sy",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 735m",
     "addr": "",
@@ -5412,14 +5487,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $40–75",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2914298601",
     "name": "Subway",
     "area": "old",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "平價",
     "tags": [
       "宵夜"
     ],
@@ -5431,7 +5508,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "6 吋單點 $92–157",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn8383391839",
@@ -5454,7 +5533,7 @@ export const SEED = [
     "id": "osmn6370052772",
     "name": "七盎司牛排",
     "area": "sy",
-    "type": "飲料/咖啡",
+    "type": "牛排/鐵板燒",
     "price": "",
     "tags": [],
     "note": "距校約 744m",
@@ -5488,8 +5567,8 @@ export const SEED = [
     "id": "osmn2908917788",
     "name": "爭鮮",
     "area": "old",
-    "type": "便當/簡餐",
-    "price": "",
+    "type": "異國/日式",
+    "price": "中等",
     "tags": [],
     "note": "距校約 771m",
     "addr": "",
@@ -5499,7 +5578,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "每盤 $30 起（均消約 $180–300）",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2925948601",
@@ -5522,7 +5603,7 @@ export const SEED = [
     "id": "osmn3910221558",
     "name": "淡水行",
     "area": "old",
-    "type": "早午餐/速食",
+    "type": "其他",
     "price": "",
     "tags": [],
     "note": "距校約 794m",
@@ -5624,8 +5705,8 @@ export const SEED = [
     "id": "osmn8776581481",
     "name": "すき家",
     "area": "old",
-    "type": "早午餐/速食",
-    "price": "",
+    "type": "便當/簡餐",
+    "price": "平價",
     "tags": [],
     "note": "距校約 815m",
     "addr": "",
@@ -5635,13 +5716,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "牛丼約 $69–159",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn8776658746",
     "name": "美香牛肉河粉",
     "area": "old",
-    "type": "麵食/水餃",
+    "type": "異國/日式",
     "price": "",
     "tags": [],
     "note": "距校約 816m",
@@ -5726,7 +5809,7 @@ export const SEED = [
     "id": "osmn3729154092",
     "name": "黑豬世家",
     "area": "old",
-    "type": "其他",
+    "type": "小吃",
     "price": "",
     "tags": [],
     "note": "距校約 840m",
@@ -5761,7 +5844,7 @@ export const SEED = [
     "name": "貢茶",
     "area": "old",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 846m",
     "addr": "",
@@ -5771,7 +5854,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $35–95",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2912382301",
@@ -5812,7 +5897,7 @@ export const SEED = [
     "name": "路易莎咖啡",
     "area": "old",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 856m",
     "addr": "",
@@ -5822,7 +5907,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "咖啡約 $60–110",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn9657529816",
@@ -5947,7 +6034,7 @@ export const SEED = [
     "id": "osmn12093015530",
     "name": "山河響",
     "area": "old",
-    "type": "其他",
+    "type": "炭烤/宵夜",
     "price": "",
     "tags": [],
     "note": "距校約 925m",
@@ -6033,7 +6120,7 @@ export const SEED = [
     "name": "路易莎咖啡",
     "area": "bx",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 958m",
     "addr": "",
@@ -6043,7 +6130,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "咖啡約 $60–110",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn7217153062",
@@ -6086,7 +6175,7 @@ export const SEED = [
     "name": "清心福全",
     "area": "old",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 999m",
     "addr": "",
@@ -6096,7 +6185,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $30–90",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2932238701",
@@ -6137,7 +6228,7 @@ export const SEED = [
     "name": "鬍鬚張",
     "area": "bx",
     "type": "便當/簡餐",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 1010m",
     "addr": "",
@@ -6147,7 +6238,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "魯肉飯 $39／便當 $89–140",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn9662178513",
@@ -6205,7 +6298,7 @@ export const SEED = [
     "name": "CoCo都可",
     "area": "yz",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "平價",
     "tags": [],
     "note": "距校約 1046m",
     "addr": "",
@@ -6215,7 +6308,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "約 $30–75",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn2180952635",
@@ -6238,7 +6333,7 @@ export const SEED = [
     "id": "osmn5950294397",
     "name": "中山五十六",
     "area": "yz",
-    "type": "其他",
+    "type": "小吃",
     "price": "",
     "tags": [],
     "note": "距校約 1063m",
@@ -6428,9 +6523,9 @@ export const SEED = [
     "name": "文化阿給",
     "area": "sy",
     "type": "小吃",
-    "price": "",
+    "price": "平價",
     "tags": [],
-    "note": "距校約 1137m",
+    "note": "距校約 1137m · 已搬遷至中正路138號（老街文化阿給）",
     "addr": "",
     "lat": 25.173718,
     "lng": 121.437539,
@@ -6438,7 +6533,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "阿給 $55／魚丸湯 $45／套餐 $125",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn3066157533",
@@ -6530,7 +6627,7 @@ export const SEED = [
     "name": "榕堤水灣餐廳",
     "area": "old",
     "type": "異國/日式",
-    "price": "",
+    "price": "偏高",
     "tags": [],
     "note": "中正路229-9號 · 距校約 1263m",
     "addr": "中正路229-9號",
@@ -6540,7 +6637,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "套餐 $880–1280+10%（午茶低消 $250）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2912294701",
@@ -6581,7 +6680,7 @@ export const SEED = [
     "name": "燒肉眾精緻炭火燒肉",
     "area": "old",
     "type": "炭烤/宵夜",
-    "price": "",
+    "price": "偏高",
     "tags": [],
     "note": "中正路334號 · 距校約 1312m",
     "addr": "中正路334號",
@@ -6591,7 +6690,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "吃到飽 $599–999+10%",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn12836887841",
@@ -6683,9 +6784,9 @@ export const SEED = [
     "name": "托斯卡尼尼",
     "area": "old",
     "type": "異國/日式",
-    "price": "",
+    "price": "中等",
     "tags": [],
-    "note": "中正路241-1號 · 距校約 1483m",
+    "note": "中正路241-1號 · 距校約 1483m · 已更名為「墨尼尼義大利餐廳」",
     "addr": "中正路241-1號",
     "lat": 25.17396,
     "lng": 121.434076,
@@ -6693,7 +6794,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "主餐 $185–450（升級套餐 +$130）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2965449933",
@@ -6717,7 +6820,7 @@ export const SEED = [
     "name": "定食8",
     "area": "bx",
     "type": "異國/日式",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "中山北路383號 · 距校約 1571m",
     "addr": "中山北路383號",
@@ -6727,14 +6830,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "定食約 $220–300",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn5160649290",
     "name": "三商巧福",
     "area": "bx",
     "type": "麵食/水餃",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "中山北路二段 · 距校約 1579m",
     "addr": "中山北路二段",
@@ -6744,7 +6849,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "牛肉麵 $185–195（乾麵 $99／排骨飯 $145）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn2952072357",
@@ -6767,8 +6874,8 @@ export const SEED = [
     "id": "osmn2913799586",
     "name": "爭鮮迴轉壽司",
     "area": "bx",
-    "type": "便當/簡餐",
-    "price": "",
+    "type": "異國/日式",
+    "price": "中等",
     "tags": [],
     "note": "中山北路二段383號 · 距校約 1609m",
     "addr": "中山北路二段383號",
@@ -6778,7 +6885,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "每盤 $30 起（均消約 $180–300）",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn6632781927",
@@ -6798,28 +6907,11 @@ export const SEED = [
     "t": 0
   },
   {
-    "id": "osmn2913815731",
-    "name": "和食上都",
-    "area": "bx",
-    "type": "異國/日式",
-    "price": "",
-    "tags": [],
-    "note": "中山北路383號 · 距校約 1633m",
-    "addr": "中山北路383號",
-    "lat": 25.188333,
-    "lng": 121.443355,
-    "distM": 1633,
-    "src": "OpenStreetMap",
-    "seed": true,
-    "rating": 0,
-    "t": 0
-  },
-  {
     "id": "osmw495595110",
     "name": "La Villa 淡水",
     "area": "old",
     "type": "異國/日式",
-    "price": "",
+    "price": "偏高",
     "tags": [
       "宵夜"
     ],
@@ -6831,14 +6923,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "主食 $280–500（午茶低消 $250+10%）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmn9657743710",
     "name": "摩斯漢堡",
     "area": "bx",
     "type": "早午餐/速食",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "距校約 1247m",
     "addr": "",
@@ -6848,14 +6942,16 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "主餐升級套餐約 $175–190+",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn5637016809",
     "name": "星巴克",
     "area": "bx",
     "type": "飲料/咖啡",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "距校約 1258m",
     "addr": "",
@@ -6865,7 +6961,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "大杯美式 $115／那堤 $140–210",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn4822517224",
@@ -6905,7 +7003,7 @@ export const SEED = [
     "id": "osmw293809583",
     "name": "尋根園",
     "area": "sy",
-    "type": "其他",
+    "type": "便當/簡餐",
     "price": "",
     "tags": [],
     "note": "距校約 1308m",
@@ -6923,7 +7021,7 @@ export const SEED = [
     "name": "帝王食補薑母鴨",
     "area": "xf",
     "type": "火鍋",
-    "price": "",
+    "price": "偏高",
     "tags": [],
     "note": "距校約 1317m",
     "addr": "",
@@ -6933,7 +7031,9 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "主鍋 $400–700（套餐 $780–1650）",
+    "priceSource": "公開食記／官方菜單"
   },
   {
     "id": "osmw272740724",
@@ -6990,7 +7090,7 @@ export const SEED = [
     "id": "osmn2912321401",
     "name": "淡水長堤",
     "area": "yz",
-    "type": "其他",
+    "type": "異國/日式",
     "price": "",
     "tags": [],
     "note": "距校約 1353m",
@@ -7058,7 +7158,7 @@ export const SEED = [
     "id": "osmn2973921733",
     "name": "淡水韓定食",
     "area": "sy",
-    "type": "便當/簡餐",
+    "type": "異國/日式",
     "price": "",
     "tags": [],
     "note": "距校約 1502m",
@@ -7072,28 +7172,11 @@ export const SEED = [
     "t": 0
   },
   {
-    "id": "osmn3034395534",
-    "name": "小布鋇鋇",
-    "area": "sy",
-    "type": "其他",
-    "price": "",
-    "tags": [],
-    "note": "距校約 1510m",
-    "addr": "",
-    "lat": 25.174185,
-    "lng": 121.4338,
-    "distM": 1510,
-    "src": "OpenStreetMap",
-    "seed": true,
-    "rating": 0,
-    "t": 0
-  },
-  {
     "id": "osmn3939254263",
     "name": "8鍋",
     "area": "sy",
     "type": "火鍋",
-    "price": "",
+    "price": "中等",
     "tags": [],
     "note": "距校約 1548m",
     "addr": "",
@@ -7103,13 +7186,15 @@ export const SEED = [
     "src": "OpenStreetMap",
     "seed": true,
     "rating": 0,
-    "t": 0
+    "t": 0,
+    "priceNote": "鍋物 $165–250",
+    "priceSource": "官方／連鎖參考價"
   },
   {
     "id": "osmn8594158767",
     "name": "領事館",
     "area": "sy",
-    "type": "其他",
+    "type": "異國/日式",
     "price": "",
     "tags": [],
     "note": "距校約 1569m",
