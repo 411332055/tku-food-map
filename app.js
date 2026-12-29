@@ -51,6 +51,10 @@ let searchDebounceId = null;
 let spinTimerId = null;
 let isSpinning = false;
 
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
 function stopSpin() {
   if (spinTimerId !== null) {
     clearInterval(spinTimerId);
@@ -66,7 +70,7 @@ function stopSpin() {
 
 function applyThemeButton() {
   const isDark = document.documentElement.dataset.theme === "dark";
-  $("themeBtn").innerHTML = `${getUiIcon(isDark ? "sun" : "moon")}<span>${isDark ? "暖紙淺色" : "暖炭深色"}</span>`;
+  $("themeBtn").innerHTML = `${getUiIcon(isDark ? "sun" : "moon")}<span>${isDark ? "暖和紙" : "暖炭夜讀"}</span>`;
 }
 
 function toggleTheme() {
@@ -91,7 +95,9 @@ function fillSelect(el, opts, first) {
 }
 
 function setupChips(el, set, onChange) {
-  el.innerHTML = TAGS.map((t) => `<span class="chip" role="button" tabindex="0" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</span>`).join("");
+  el.innerHTML = TAGS.map(
+    (t) => `<span class="chip" role="button" tabindex="0" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</span>`
+  ).join("");
   const toggleChip = (chip) => {
     if (!chip) return;
     const t = chip.dataset.t;
@@ -129,37 +135,102 @@ function currentFilters() {
   };
 }
 
+function initAreaPills() {
+  const wrap = $("areaPills");
+  const pills = [{ id: "", name: "全部" }].concat(
+    AREAS.map((a) => ({ id: a.id, name: a.name.replace("校內・", "") }))
+  );
+  wrap.innerHTML = pills
+    .map(
+      (p) =>
+        `<button type="button" class="area-pill" data-area="${esc(p.id)}" aria-pressed="false"><span>${esc(p.name)}</span><span class="pill-n">0</span></button>`
+    )
+    .join("");
+}
+
+function renderAreaPills(cnt, sel) {
+  const wrap = $("areaPills");
+  if (!wrap.children.length) initAreaPills();
+  const total = Object.values(cnt).reduce((acc, n) => acc + n, 0);
+  wrap.querySelectorAll(".area-pill").forEach((btn) => {
+    const id = btn.dataset.area || "";
+    const n = id ? cnt[id] || 0 : total;
+    const isOn = sel === id;
+    btn.classList.toggle("on", isOn);
+    btn.setAttribute("aria-pressed", String(isOn));
+    const nEl = btn.querySelector(".pill-n");
+    if (nEl) nEl.textContent = String(n);
+  });
+  const active = wrap.querySelector(".area-pill.on");
+  if (active && typeof active.scrollIntoView === "function") {
+    active.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", inline: "center", block: "nearest" });
+  }
+}
+
 function drawMap(shops, filters) {
   const mapEl = $("map");
-  const focusedArea = document.activeElement?.closest?.("[data-a]")?.dataset?.a || null;
+  const focusedArea = mapEl.contains(document.activeElement)
+    ? document.activeElement?.closest?.(".pin[data-a]")?.dataset?.a || null
+    : null;
   const sel = filters.area;
   const cnt = areaCounts(shops, filters);
 
-  let s = `
-    <rect x="0" y="0" width="400" height="290" rx="14" fill="var(--map-bg)"/>
-    <path d="M0 270 Q60 250 120 275 T260 280 T400 270 V290 H0Z" fill="var(--map-river)"/>
-    <text x="302" y="284" font-size="10" fill="var(--muted)">淡水河 →</text>
-    <path d="M96 110 L178 150 L262 92 M178 150 L322 158 M178 150 L232 222 L338 242 M178 150 Q150 190 110 232 L58 262" stroke="var(--map-road)" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <rect x="132" y="104" width="110" height="78" rx="18" fill="var(--map-campus)" stroke="var(--map-campus-bd)" stroke-dasharray="4 3"/>
-    <text x="187" y="177" font-size="10" text-anchor="middle" fill="var(--map-campus-ink)" font-weight="700">淡江大學 淡水校園</text>
-    <text x="140" y="200" font-size="9" fill="var(--muted)">克難坡</text>
-    <rect x="30" y="252" width="58" height="20" rx="6" fill="var(--accent)"/>
-    <text x="59" y="266" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">捷運淡水站</text>`;
+  // Scale slightly to fill 420x300 editorial canvas
+  const pinCoords = AREAS.map((a) => ({ ...a, cx: a.x + 10, cy: a.y + 4 }));
 
-  for (const a of AREAS) {
+  let s = `
+    <g aria-hidden="true" pointer-events="none">
+      <rect x="0" y="0" width="420" height="300" rx="14" fill="var(--map-bg)"/>
+      <!-- Subtle mountain contours -->
+      <path d="M-10 72 Q90 36 190 58 T430 42" fill="none" stroke="var(--map-contour)" stroke-width="1.2" stroke-dasharray="3 4"/>
+      <path d="M-10 120 Q120 74 250 96 T430 78" fill="none" stroke="var(--map-contour)" stroke-width="1.1" opacity="0.65"/>
+      <path d="M-10 185 Q140 155 290 175 T430 148" fill="none" stroke="var(--map-contour)" stroke-width="1" stroke-dasharray="2 5" opacity="0.55"/>
+      <!-- Tamsui River & ripples -->
+      <path d="M0 268 Q70 248 145 272 T290 278 T420 264 V300 H0Z" fill="var(--map-river)"/>
+      <path d="M180 282 Q210 277 240 282 M265 286 Q295 281 325 286 M85 286 Q110 282 135 286" fill="none" stroke="var(--map-wave)" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="330" y="291" font-size="9.5" fill="var(--muted)" font-weight="500">淡水河 →</text>
+      <!-- Dual-layer street network -->
+      <path d="M106 114 L188 154 L272 96 M188 154 L332 162 M188 154 L242 226 L348 246 M188 154 Q158 192 120 236 L68 264" stroke="var(--map-road-case)" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M106 114 L188 154 L272 96 M188 154 L332 162 M188 154 L242 226 L348 246 M188 154 Q158 192 120 236 L68 264" stroke="var(--map-road)" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Campus area & palace-lantern silhouette -->
+      <rect x="136" y="102" width="118" height="86" rx="20" fill="var(--map-campus)" stroke="var(--map-campus-bd)" stroke-dasharray="4 3" stroke-width="1.3"/>
+      <path d="M160 129 L174 120 L188 129 M164 129v9h20v-9" fill="none" stroke="var(--map-roof)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+      <circle cx="232" cy="126" r="6" fill="var(--map-tree)" opacity="0.5"/>
+      <circle cx="240" cy="132" r="4.5" fill="var(--map-tree)" opacity="0.4"/>
+      <circle cx="148" cy="166" r="5" fill="var(--map-tree)" opacity="0.45"/>
+      <text x="195" y="181" font-size="9.5" text-anchor="middle" fill="var(--map-campus-ink)" font-weight="700">淡江大學 淡水校園</text>
+      <!-- Stepped slope mark for 克難坡 -->
+      <path d="M150 198h6v4h6v4h6" fill="none" stroke="var(--muted)" stroke-width="1.2" opacity="0.7"/>
+      <text x="134" y="212" font-size="8.5" fill="var(--muted)">克難坡</text>
+      <!-- Compass rose -->
+      <g transform="translate(388 30)">
+        <circle cx="0" cy="0" r="14" fill="var(--card)" opacity="0.85" stroke="var(--line)" stroke-width="1"/>
+        <path d="M0 -9 L3 1 L0 -1 L-3 1 Z" fill="var(--accent)"/>
+        <path d="M0 9 L2 1 L0 3 L-2 1 Z" fill="var(--muted)" opacity="0.55"/>
+        <text x="0" y="-16" font-size="8" text-anchor="middle" fill="var(--muted)" font-weight="700">N</text>
+      </g>
+      <!-- MRT Tamsui Station badge -->
+      <rect x="24" y="252" width="66" height="22" rx="7" fill="var(--accent)"/>
+      <text x="57" y="266.5" font-size="9.5" text-anchor="middle" fill="#fff" font-weight="700">捷運淡水站</text>
+    </g>`;
+
+  for (const a of pinCoords) {
     const n = cnt[a.id] || 0;
     const on = sel === a.id;
     const label = `${a.name}，符合篩選 ${n} 間${on ? "（已選取，再按一次取消）" : ""}`;
     s += `<g class="pin${on ? " sel" : ""}" data-a="${esc(a.id)}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(label)}">
-      <circle cx="${a.x}" cy="${a.y}" r="22" fill="transparent"/>
-      <circle class="ring" cx="${a.x}" cy="${a.y}" r="${on ? 17 : 14}" fill="var(--card)" stroke="${on ? "var(--accent)" : "var(--accent2)"}" stroke-width="2"/>
-      <circle class="dot" cx="${a.x}" cy="${a.y}" r="${on ? 13 : 10}" fill="var(--accent2)"/>
-      <text x="${a.x}" y="${a.y + 4}" font-size="11" text-anchor="middle" fill="#fff" font-weight="900">${n}</text>
-      <text x="${a.x}" y="${a.y - 21}" font-size="12" text-anchor="middle" fill="var(--ink)" font-weight="700" paint-order="stroke" stroke="var(--map-bg)" stroke-width="3">${esc(a.name)}</text>
+      <circle cx="${a.cx}" cy="${a.cy}" r="22" fill="transparent"/>
+      <circle class="pin-pulse" cx="${a.cx}" cy="${a.cy}" r="16"/>
+      <circle class="ring" cx="${a.cx}" cy="${a.cy}" r="${on ? 17 : 14}" fill="var(--card)" stroke="${on ? "var(--accent)" : "var(--accent2)"}" stroke-width="2"/>
+      <circle class="dot" cx="${a.cx}" cy="${a.cy}" r="${on ? 13 : 10}" fill="var(--accent2)"/>
+      <text x="${a.cx}" y="${a.cy + 3.8}" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="700">${n}</text>
+      <text x="${a.cx}" y="${a.cy - 22}" font-size="11.5" text-anchor="middle" fill="var(--ink)" font-weight="700" paint-order="stroke" stroke="var(--map-bg)" stroke-width="3.5" stroke-linejoin="round">${esc(a.name)}</text>
     </g>`;
   }
 
   mapEl.innerHTML = s;
+  renderAreaPills(cnt, sel);
+
   if (focusedArea) {
     const nextPin = mapEl.querySelector(`[data-a="${focusedArea}"]`);
     if (nextPin) nextPin.focus({ preventScroll: true });
@@ -190,6 +261,8 @@ function render() {
   const filters = currentFilters();
   drawMap(shops, filters);
 
+  $("heroCountPill").textContent = `${shops.length} 間收錄`;
+
   const list = filterShops(shops, filters);
   $("resetFiltersBtn").classList.toggle("hidden", !hasActiveFilters(filters));
 
@@ -218,20 +291,26 @@ function render() {
       const mapsUrl = buildMapsUrl(x.name, x.area);
       const srcLabel = x.seed ? x.src || "淡江時報" : "我新增的";
       return `
-      <div class="item">
-        <div class="badge ${badgeToneClass(x.type)}">${getTypeIcon(x.type)}</div>
-        <div style="flex:1;min-width:0">
-          <h3>${esc(x.name)}</h3>
-          <div class="meta">${esc(areaName(x.area))} · ${esc(x.type)}${x.price ? " · " + esc(x.price) : ""}</div>
-          ${x.note ? `<div class="note">${esc(x.note)}</div>` : ""}
-          <div class="tags">${(x.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}<span class="tag src">${esc(srcLabel)}</span></div>
-          <div class="item-foot">
-            ${renderStars(x.rating, x.id)}
+      <article class="shop-card">
+        <div class="shop-top">
+          <div class="badge ${badgeToneClass(x.type)}">${getTypeIcon(x.type)}</div>
+          <div class="shop-title-wrap">
+            <h3>${esc(x.name)}</h3>
+            <div class="meta">${esc(areaName(x.area))} · ${esc(x.type)}</div>
+          </div>
+          ${x.price ? `<span class="price-pill">${esc(x.price)}</span>` : ""}
+        </div>
+        ${x.note ? `<div class="note">${esc(x.note)}</div>` : ""}
+        <div class="tags">${(x.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}<span class="tag src">${esc(srcLabel)}</span></div>
+        <div class="shop-body-spacer"></div>
+        <div class="item-foot">
+          ${renderStars(x.rating, x.id)}
+          <div class="foot-actions">
             <a class="map-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">${getUiIcon("external")}<span>Google 地圖</span></a>
+            <button class="del" type="button" data-del="${esc(x.id)}">${x.seed ? "隱藏" : "刪除"}</button>
           </div>
         </div>
-        <button class="del" type="button" data-del="${esc(x.id)}">${x.seed ? "隱藏" : "刪除"}</button>
-      </div>`;
+      </article>`;
     })
     .join("");
 
@@ -254,9 +333,9 @@ function renderDrawPick(x) {
     <div class="result-badge">${getTypeIcon(x.type).replace('class="ico"', 'class="ico ico-xl"')}</div>
     <h2>${esc(x.name)}</h2>
     <div class="meta">${esc(areaName(x.area))} · ${esc(x.type)}${x.price ? " · " + esc(x.price) : ""}</div>
-    ${x.note ? `<div class="note">${esc(x.note)}</div>` : ""}
-    <a class="map-link" style="margin-top:6px" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">${getUiIcon("external")}<span>在 Google 地圖查看</span></a>
-    <div class="meta" style="margin-top:6px">不滿意？再按一次</div>`;
+    ${x.note ? `<div class="note" style="max-width:420px">${esc(x.note)}</div>` : ""}
+    <a class="map-link" style="margin-top:8px;padding:7px 14px;font-size:12px" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">${getUiIcon("external")}<span>在 Google 地圖查看</span></a>
+    <div class="meta" style="margin-top:4px">不滿意？再按一次換一間</div>`;
 }
 
 function initStaticIcons() {
@@ -282,21 +361,30 @@ function initEvents() {
   setupChips($("fTags"), fTags, render);
   setupChips($("aTags"), aTags);
 
-  const togglePin = (pin) => {
-    if (!pin) return;
+  const selectArea = (id) => {
     const f = $("fArea");
-    f.value = f.value === pin.dataset.a ? "" : pin.dataset.a;
+    f.value = f.value === id ? "" : id;
     render();
   };
-  $("map").addEventListener("click", (e) => togglePin(e.target.closest(".pin")));
+
+  $("map").addEventListener("click", (e) => {
+    const pin = e.target.closest(".pin");
+    if (pin) selectArea(pin.dataset.a);
+  });
   $("map").addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       const pin = e.target.closest(".pin");
       if (pin) {
         e.preventDefault();
-        togglePin(pin);
+        selectArea(pin.dataset.a);
       }
     }
+  });
+  $("areaPills").addEventListener("click", (e) => {
+    const btn = e.target.closest(".area-pill");
+    if (!btn) return;
+    $("fArea").value = btn.dataset.area;
+    render();
   });
 
   const searchInput = $("fSearch");
@@ -378,8 +466,8 @@ function initEvents() {
       renderDrawIdle(r);
       return;
     }
-    if (r.length === 1) {
-      renderDrawPick(r[0]);
+    if (r.length === 1 || prefersReducedMotion()) {
+      renderDrawPick(r[Math.floor(Math.random() * r.length)]);
       return;
     }
 
