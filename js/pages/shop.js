@@ -5,10 +5,10 @@ import {
   esc,
   findShopById,
   safeReturnUrl,
-} from "../core.js?v=7";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=7";
-import { initLayout } from "../layout.js?v=7";
-import { loadStore, mutateStore, subscribeStore } from "../store.js?v=7";
+} from "../core.js?v=8";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=8";
+import { initLayout } from "../layout.js?v=8";
+import { loadStore, mutateStore, subscribeStore } from "../store.js?v=8";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -65,18 +65,28 @@ function render() {
 
       ${shop.note ? `<div class="detail-note">${esc(shop.note)}</div>` : `<div class="muted" style="margin:12px 0">尚未填寫備註。</div>`}
 
-      <div style="display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap">
-        <span class="muted">我的評分</span>
-        ${renderStars(shop.rating)}
-        <label style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
-          <span>價位</span>
-          <select id="detailPriceSel" style="width:auto;padding:5px 8px;font-size:12.5px">
-            <option value="">未標記</option>
-            <option value="平價"${shop.price === "平價" ? " selected" : ""}>平價</option>
-            <option value="中等"${shop.price === "中等" ? " selected" : ""}>中等</option>
-            <option value="偏高"${shop.price === "偏高" ? " selected" : ""}>偏高</option>
-          </select>
-        </label>
+      <div style="display:grid;gap:10px;padding-top:10px;border-top:1px solid var(--line)">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="muted">我的評分</span>
+          ${renderStars(shop.rating)}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="muted">參考價位</span>
+          <div id="detailPriceChips" class="chips" role="group" aria-label="設定參考價位">
+            ${["", "平價", "中等", "偏高"]
+              .map((v) => {
+                const label = v || "未標記";
+                const on = (shop.price || "") === v;
+                return `<button type="button" class="chip${on ? " on" : ""}" data-price="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+              })
+              .join("")}
+          </div>
+        </div>
+        <div class="muted" style="font-size:11.5px">${
+          shop.price
+            ? `已標記為「${esc(shop.price)}」（可點下方「Google 地圖」核對最新價位）。`
+            : "尚未標記價位（OpenStreetMap 不含台灣菜單價格，點下方「Google 地圖」查看後可一鍵記錄）。"
+        }</div>
       </div>
 
       <div class="detail-actions">
@@ -96,8 +106,10 @@ function render() {
     });
   }
 
-  $("detailPriceSel").addEventListener("change", (e) => {
-    const val = e.target.value;
+  $("detailPriceChips").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-price]");
+    if (!chip) return;
+    const val = chip.dataset.price || "";
     mutateStore((s) => {
       const mine = s.mine.find((m) => m.id === shop.id);
       if (mine) mine.price = val;

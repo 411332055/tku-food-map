@@ -8,10 +8,10 @@ import {
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=7";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=7";
-import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=7";
-import { loadStore, subscribeStore } from "../store.js?v=7";
+} from "../core.js?v=8";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=8";
+import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=8";
+import { loadStore, subscribeStore } from "../store.js?v=8";
 
 const $ = (id) => document.getElementById(id);
 
@@ -36,13 +36,50 @@ function getPool() {
   return filterShops(allShops(loadStore()), filters);
 }
 
+function updatePriceOptions() {
+  const areaPool = filterShops(allShops(loadStore()), { ...filters, price: "" });
+  const counts = { "": areaPool.length, "平價": 0, "中等": 0, "偏高": 0 };
+  for (const s of areaPool) {
+    if (s.price && counts[s.price] !== undefined) counts[s.price] += 1;
+  }
+  const sel = $("dPrice");
+  sel.innerHTML = [
+    ["", `不限（${counts[""]} 間）`],
+    ["平價", `平價（${counts["平價"]} 間）`],
+    ["中等", `中等（${counts["中等"]} 間）`],
+    ["偏高", `偏高（${counts["偏高"]} 間）`],
+  ]
+    .map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`)
+    .join("");
+  sel.value = filters.price;
+}
+
 function renderIdle() {
+  updatePriceOptions();
   const pool = getPool();
   $("drawCount").textContent = `目前有 ${pool.length} 間候選店家`;
   $("drawBtn").disabled = pool.length === 0;
   const box = $("resultBox");
   if (!pool.length) {
-    box.innerHTML = `<div class="result-badge">${getUiIcon("empty").replace('class="ico"', 'class="ico ico-xl"')}</div><div class="muted">目前沒有符合條件的店家，請放寬區域或價位。</div>`;
+    const isPriceEmpty = Boolean(filters.price);
+    box.innerHTML =
+      `<div class="result-badge">${getUiIcon("empty").replace('class="ico"', 'class="ico ico-xl"')}</div>` +
+      `<div class="muted" style="max-width:340px">${
+        isPriceEmpty
+          ? `目前沒有標記為「${esc(filters.price)}」的店家（OpenStreetMap 不含台灣菜單價位，可至店家詳情頁手動補標，或改抽全部店家）。`
+          : "目前沒有符合條件的店家，請放寬區域或價位。"
+      }</div>` +
+      (isPriceEmpty
+        ? `<button id="drawResetPriceBtn" type="button" class="btn btn-soft" style="margin-top:8px">改抽不限價位</button>`
+        : "");
+    const resetBtn = $("drawResetPriceBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        filters.price = "";
+        syncUrlAndUI();
+        renderIdle();
+      });
+    }
     return;
   }
   box.innerHTML = `<div class="result-badge">${getUiIcon("dice").replace('class="ico"', 'class="ico ico-xl"')}</div><div class="muted">按下按鈕隨機幫你決定下一餐</div>`;
@@ -52,13 +89,14 @@ function renderPick(x) {
   const qs = filtersToSearchParams(filters).toString();
   const fromParam = encodeURIComponent(qs ? `./draw.html?${qs}` : "./draw.html");
   const mapsUrl = buildMapsUrl(x.name, x.area, x.addr || "");
+  const priceText = x.price ? x.price : "價位待補";
   $("resultBox").innerHTML = `
     <div class="result-badge ${badgeToneClass(x.type)}">${getTypeIcon(x.type).replace('class="ico"', 'class="ico ico-xl"')}</div>
     <h2>${esc(x.name)}</h2>
-    <div class="meta">${esc(areaName(x.area))} · ${esc(x.type)}${x.price ? " · " + esc(x.price) : ""}</div>
+    <div class="meta">${esc(areaName(x.area))} · ${esc(x.type)} · ${esc(priceText)}</div>
     ${x.note ? `<div class="muted" style="max-width:420px;margin-top:4px">${esc(x.note)}</div>` : ""}
     <div class="draw-actions">
-      <a class="btn btn-soft" href="./shop.html?id=${encodeURIComponent(x.id)}&from=${fromParam}">看詳情</a>
+      <a class="btn btn-soft" href="./shop.html?id=${encodeURIComponent(x.id)}&from=${fromParam}">看詳情／標價位</a>
       <a class="btn btn-pine" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">${getUiIcon("external")}<span>Google 地圖</span></a>
     </div>`;
 }
