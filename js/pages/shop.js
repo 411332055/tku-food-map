@@ -5,10 +5,10 @@ import {
   esc,
   findShopById,
   safeReturnUrl,
-} from "../core.js?v=4";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=4";
-import { initLayout } from "../layout.js?v=4";
-import { loadStore, mutateStore, subscribeStore } from "../store.js?v=4";
+} from "../core.js?v=5";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=5";
+import { initLayout } from "../layout.js?v=5";
+import { loadStore, mutateStore, subscribeStore } from "../store.js?v=5";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);

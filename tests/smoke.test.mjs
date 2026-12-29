@@ -43,7 +43,7 @@ test("MPA file structure exists and obsolete SPA files removed", () => {
   }
 });
 
-test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=4", () => {
+test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme script, and unified ?v=5", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.webmanifest"), "utf8"));
   assert.equal(manifest.start_url, "./index.html");
   assert.equal(manifest.scope, "./");
@@ -58,8 +58,8 @@ test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme s
       `Theme script must precede CSS in ${page}`
     );
     assert.match(html, /content="#e05a33"/, `theme-color mismatch in ${page}`);
-    assert.match(html, /css\/app\.css\?v=4/, `Missing ?v=4 on CSS in ${page}`);
-    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=4"/, `Missing ?v=4 module script in ${page}`);
+    assert.match(html, /css\/app\.css\?v=5/, `Missing ?v=5 on CSS in ${page}`);
+    assert.match(html, /type="module" src="\.\/js\/pages\/[a-z]+\.js\?v=5"/, `Missing ?v=5 module script in ${page}`);
 
     // Verify no duplicate IDs inside each page
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
@@ -70,7 +70,7 @@ test("all 5 HTML pages use ./ relative paths, viewport-fit=cover, inline theme s
     const code = fs.readFileSync(path.join(ROOT, rel), "utf8");
     for (const m of code.matchAll(/from\s+["'](\.[^"']+)["']/g)) {
       const spec = m[1];
-      assert.match(spec, /\?v=4$/, `Import missing ?v=4 in ${rel}: ${spec}`);
+      assert.match(spec, /\?v=5$/, `Import missing ?v=5 in ${rel}: ${spec}`);
       const target = path.resolve(path.dirname(path.join(ROOT, rel)), spec.split("?")[0]);
       assert.equal(fs.existsSync(target), true, `Broken import in ${rel}: ${spec}`);
     }
