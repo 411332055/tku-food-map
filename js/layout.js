@@ -1,6 +1,6 @@
-import { filtersToSearchParams, parseFiltersFromSearch } from "./core.js?v=4";
-import { getUiIcon } from "./icons.js?v=4";
-import { applyTheme, getTheme, isStorageAvailable, setTheme, subscribeTheme } from "./store.js?v=4";
+import { filtersToSearchParams, parseFiltersFromSearch } from "./core.js?v=5";
+import { getUiIcon } from "./icons.js?v=5";
+import { applyTheme, getTheme, isStorageAvailable, setTheme, subscribeTheme } from "./store.js?v=5";
 
 const NAV_ITEMS = [
   { id: "index", href: "./index.html", label: "探索", icon: "list", carryFilters: true },

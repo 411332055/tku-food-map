@@ -8,10 +8,10 @@ import {
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=4";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=4";
-import { initLayout } from "../layout.js?v=4";
-import { loadStore, subscribeStore } from "../store.js?v=4";
+} from "../core.js?v=5";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=5";
+import { initLayout } from "../layout.js?v=5";
+import { loadStore, subscribeStore } from "../store.js?v=5";
 
 const $ = (id) => document.getElementById(id);
 
