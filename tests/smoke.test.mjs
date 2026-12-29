@@ -46,7 +46,7 @@ test("static assets and relative ./ paths for GitHub Pages", () => {
 
 test("zero emojis across UI and source modules", () => {
   const emojiRe = /\p{Extended_Pictographic}/u;
-  for (const rel of ["index.html", "icons.js", "core.js", "app.js"]) {
+  for (const rel of ["index.html", "styles.css", "icons.js", "core.js", "app.js"]) {
     const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
     assert.equal(emojiRe.test(content), false, `Found emoji in ${rel}`);
   }
@@ -99,5 +99,27 @@ test("validateImportPayload enforces strict schema and rejects bad data", () => 
     assert.equal(valid.data.mine.length, 1);
     assert.deepEqual(valid.data.ratings, { seed0: 5 });
     assert.deepEqual(valid.data.hidden, ["seed2"]);
+  }
+});
+
+test("editorial layout, reduced-motion, and decorative SVG accessibility", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(ROOT, "styles.css"), "utf8");
+  const appJs = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
+
+  assert.match(html, /id="areaPills"/);
+  assert.match(html, /class="atlas-grid"/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /transform-box:\s*fill-box/);
+  assert.match(css, /100dvh/);
+  assert.match(css, /align-items:\s*start/);
+  assert.match(css, /grid-column:\s*1\s*\/\s*-1/);
+  assert.match(appJs, /<g aria-hidden="true" pointer-events="none">/);
+  assert.match(appJs, /mapEl\.contains\(document\.activeElement\)/);
+  for (const k of Object.keys(TYPE_ICONS)) {
+    assert.match(TYPE_ICONS[k], /aria-hidden="true"/);
+  }
+  for (const k of Object.keys(UI_ICONS)) {
+    assert.match(UI_ICONS[k], /aria-hidden="true"/);
   }
 });
