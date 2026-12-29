@@ -1,36 +1,27 @@
-# 淡江周邊美食地圖（`tku-food-map`）
+# 淡江美食地圖（`tku-food-map`）
 
-淡江大學淡水校園周邊 **2 km 美食地圖**與隨機抽籤網頁（免建置純靜態架構，發布於 GitHub Pages）。
+淡江大學淡水校園周邊 **2 km 多頁式美食探索與抽籤網站**（免建置純靜態 MPA，發布於 GitHub Pages）。
 
 - **線上使用**：https://411332055.github.io/tku-food-map/
 
-## ✨ 功能與設計特色
+## 頁面架構（5 頁多頁式 MPA）
 
-- **100% 自製雙色 SVG 圖標系統**（零 Emoji）：
-  - 專屬品牌／PWA 圖標（`icon.svg` + `manifest.webmanifest`），淺色與深色分頁皆清晰。
-  - 11 類美食自製線條圖標（`icons.js`：便當、燒臘、麵食、小吃、火鍋、炭烤、早餐、甜品、素食、飲料、其他）與全套 UI 動作圖標。
-- **淡江校園 2 km 周邊 32 間內建店家**：涵蓋校內・松濤館、大學城、大田寮、水源街、學府路、英專路、北新路（整合《淡江時報》與淡江周邊精選店家）。
-- **互動式無障礙 SVG 地圖**：Pin 數字即時反映當前篩選數量，支援鍵盤操作（`Tab` / `Enter` / `Space`）與重繪焦點保留。
-- **即時搜尋與多維度篩選**：支援中文輸入法組字（IME）、關鍵字搜尋、價位／飲食標籤／評分排序、一鍵清除篩選與「在 Google 地圖查看」。
-- **暖紙淺色 / 暖炭深色主題切換** + **JSON 備份匯出／匯入**（含嚴格欄位驗證與恢復隱藏店家）。
+| 頁面 | 檔案 | 說明 |
+|---|---|---|
+| **探索（首頁）** | `index.html` | 搜尋、區域膠囊、原生 `<dialog>` 篩選抽屜、店家卡片清單 |
+| **分區地圖** | `map.html` | 全螢幕互動分區示意圖，點區域徽章展開底部店家清單 Sheet（零 API Key / 離線可用） |
+| **抽籤** | `draw.html` | 專注的「今天吃什麼」隨機抽籤舞台（支援沿用篩選條件） |
+| **新增與管理** | `add.html` | 新增口袋名單、逐筆／全部恢復已隱藏店家、JSON 匯出／還原 |
+| **店家詳情** | `shop.html?id=...` | 完整筆記、評分、Google 地圖導航、分享與隱藏／刪除（區分隱藏與僅本機自訂店） |
 
-## 📁 檔案結構
+## 設計與技術亮點
 
-```text
-tku-food-map/
-├── index.html              # 主頁面（含防閃爍主題初始化）
-├── styles.css              # 暖紙淺色 / 暖炭深色 CSS 變數與 RWD 樣式
-├── core.js                 # 純邏輯模組（32 間店家資料、篩選、轉義、Google 地圖連結、JSON 驗證）
-├── icons.js                # 11 類美食與 UI 自製 SVG 圖標庫
-├── app.js                  # 互動控制、無障礙地圖、IME 搜尋、抽籤鎖定與 localStorage 持久化
-├── icon.svg                # 品牌與 PWA 圖標
-├── manifest.webmanifest    # PWA 設定（./ 相對路徑）
-├── qr.png                  # 線上網址 QR Code
-├── tests/smoke.test.mjs    # Node 內建 node:test 自動化檢查
-└── README.md               # 專案說明
-```
+- **手機原生 App 體驗**：固定底部導覽列（支援 iOS `viewport-fit=cover` 與 `env(safe-area-inset-bottom)`），桌面自動切換頂部水平導覽與雙欄篩選側欄。
+- **零 Emoji 自製 SVG 圖標系統**：11 類美食線條圖標＋導覽／操作圖標＋自帶暖底品牌 `icon.svg`。
+- **乾淨雙主題**：暖奶油淺色 / 現代炭黑深色（同步 inline 防閃爍 script＋跨分頁 `storage` 與 `pageshow` bfcache 同步）。
+- **URL Query 跨頁狀態**：`探索`、`地圖`、`抽籤` 透傳篩選參數，全站統一 `?v=4` 快取版本。
 
-## 🧪 自動化檢查
+## 驗證
 
 ```powershell
 node --test tests/smoke.test.mjs

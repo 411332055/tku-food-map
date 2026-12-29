@@ -1,15 +1,16 @@
 export const STORAGE_KEY = "tku-foodmap-v1";
 export const THEME_KEY = "tku-food-map-theme";
-export const MAX_IMPORT_BYTES = 1_048_576;
+export const MAX_IMPORT_BYTES = 512_000;
+export const SCHEMA_VERSION = 1;
 
 export const AREAS = [
-  { id: "campus", name: "校內・松濤館", x: 178, y: 150 },
-  { id: "dxc", name: "大學城", x: 262, y: 92 },
-  { id: "dtl", name: "大田寮", x: 322, y: 158 },
-  { id: "sy", name: "水源街", x: 96, y: 110 },
-  { id: "xf", name: "學府路", x: 232, y: 222 },
-  { id: "yz", name: "英專路", x: 110, y: 232 },
-  { id: "bx", name: "北新路", x: 338, y: 242 },
+  { id: "campus", name: "校內・松濤館", short: "松濤館", x: 198, y: 146, lat: 25.1745, lng: 121.4488 },
+  { id: "dxc", name: "大學城", short: "大學城", x: 282, y: 82, lat: 25.1766, lng: 121.4508 },
+  { id: "dtl", name: "大田寮", short: "大田寮", x: 344, y: 152, lat: 25.1738, lng: 121.4526 },
+  { id: "sy", name: "水源街", short: "水源街", x: 96, y: 100, lat: 25.1758, lng: 121.4452 },
+  { id: "xf", name: "學府路", short: "學府路", x: 244, y: 214, lat: 25.1714, lng: 121.4492 },
+  { id: "yz", name: "英專路", short: "英專路", x: 122, y: 216, lat: 25.1704, lng: 121.4449 },
+  { id: "bx", name: "北新路", short: "北新路", x: 348, y: 224, lat: 25.1778, lng: 121.4482 },
 ];
 
 export const TYPE_LIST = [
@@ -28,11 +29,14 @@ export const TYPE_LIST = [
 
 export const TAGS = ["素食可", "無奶製品", "大份量", "宵夜", "可聚餐"];
 export const PRICES = ["", "平價", "中等", "偏高"];
+export const SORTS = ["area", "rating", "new"];
 
 const AREA_IDS = new Set(AREAS.map((a) => a.id));
 const TYPE_SET = new Set(TYPE_LIST);
 const TAG_SET = new Set(TAGS);
 const PRICE_SET = new Set(PRICES);
+const SORT_SET = new Set(SORTS);
+const ALLOWED_RETURN_PAGES = new Set(["./index.html", "./map.html", "./draw.html", "./add.html"]);
 
 export const SEED = [
   { name: "美食廣場", area: "campus", type: "便當/自助餐", price: "平價", tags: ["素食可", "大份量"], note: "松濤館地下室，大腸麵線、肉粽、自助餐，兼賣素食", src: "淡江時報" },
@@ -55,7 +59,6 @@ export const SEED = [
   { name: "英專夜市", area: "yz", type: "小吃", price: "平價", tags: ["宵夜"], note: "克難坡下，小吃選擇多", src: "淡江時報" },
   { name: "德記美食", area: "bx", type: "麵食/水餃", price: "", tags: [], note: "水餃", src: "淡江時報" },
   { name: "素食小攤", area: "bx", type: "素食", price: "平價", tags: ["素食可"], note: "以素手捲出名", src: "淡江時報" },
-  // 淡江周邊 2km 擴充店家
   { name: "椒麻雞大王", area: "dxc", type: "便當/自助餐", price: "平價", tags: ["大份量"], note: "北新路182巷5弄，無骨椒麻雞，內用免費加飯加湯加飲料", src: "淡江周邊精選" },
   { name: "佳佳早點", area: "dxc", type: "早餐/速食", price: "平價", tags: [], note: "大學城平價銅板早餐，選擇多", src: "淡江周邊精選" },
   { name: "源味滷肉飯", area: "bx", type: "小吃", price: "平價", tags: [], note: "北新路147號，膠質濃郁的人氣滷肉飯老店", src: "淡江周邊精選" },
@@ -70,8 +73,17 @@ export const SEED = [
   { name: "好雞匯鹹水雞", area: "yz", type: "炭烤/宵夜", price: "平價", tags: ["宵夜"], note: "英專路商圈人氣宵夜鹹水雞", src: "淡江周邊精選" },
 ].map((s, i) => ({ ...s, id: `seed${i}`, seed: true, rating: 0, t: 0 }));
 
+export function newShopId() {
+  return `m${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export function areaName(id) {
   return (AREAS.find((a) => a.id === id) || {}).name || id;
+}
+
+export function badgeToneClass(type) {
+  const idx = TYPE_LIST.indexOf(type);
+  return idx < 0 ? "tone-2" : `tone-${idx % 3}`;
 }
 
 export function esc(str) {
@@ -91,6 +103,50 @@ export function buildMapsUrl(name, area) {
   return url.toString();
 }
 
+export function parseFiltersFromSearch(search = "") {
+  const params = new URLSearchParams(search);
+  const area = AREA_IDS.has(params.get("area") || "") ? params.get("area") : "";
+  const type = TYPE_SET.has(params.get("type") || "") ? params.get("type") : "";
+  const price = PRICE_SET.has(params.get("price") || "") ? params.get("price") : "";
+  const sort = SORT_SET.has(params.get("sort") || "") ? params.get("sort") : "area";
+  const query = String(params.get("q") || "").trim().slice(0, 40);
+  const rawTags = String(params.get("tags") || "").split(",").map((t) => t.trim()).filter((t) => TAG_SET.has(t));
+  const tags = Array.from(new Set(rawTags)).sort();
+  return { area, type, price, tags, query, sort };
+}
+
+export function filtersToSearchParams(filters = {}) {
+  const params = new URLSearchParams();
+  if (filters.area && AREA_IDS.has(filters.area)) params.set("area", filters.area);
+  if (filters.type && TYPE_SET.has(filters.type)) params.set("type", filters.type);
+  if (filters.price && PRICE_SET.has(filters.price)) params.set("price", filters.price);
+  const tags = Array.from(filters.tags || []).filter((t) => TAG_SET.has(t));
+  if (tags.length) params.set("tags", Array.from(new Set(tags)).sort().join(","));
+  const q = String(filters.query || "").trim().slice(0, 40);
+  if (q) params.set("q", q);
+  if (filters.sort && filters.sort !== "area" && SORT_SET.has(filters.sort)) params.set("sort", filters.sort);
+  return params;
+}
+
+export function countActiveFilters(filters) {
+  let n = 0;
+  if (filters.area) n++;
+  if (filters.type) n++;
+  if (filters.price) n++;
+  if (filters.query && filters.query.trim()) n++;
+  n += Array.from(filters.tags || []).length;
+  return n;
+}
+
+export function safeReturnUrl(rawFrom) {
+  if (!rawFrom || typeof rawFrom !== "string") return "./index.html";
+  const [base, query] = rawFrom.split("?");
+  if (!ALLOWED_RETURN_PAGES.has(base)) return "./index.html";
+  if (!query) return base;
+  const clean = filtersToSearchParams(parseFiltersFromSearch(`?${query}`)).toString();
+  return clean ? `${base}?${clean}` : base;
+}
+
 export function allShops(store) {
   const hiddenSet = new Set(Array.isArray(store?.hidden) ? store.hidden : []);
   const ratings = store?.ratings && typeof store.ratings === "object" ? store.ratings : {};
@@ -98,6 +154,24 @@ export function allShops(store) {
   return SEED.filter((s) => !hiddenSet.has(s.id))
     .map((s) => ({ ...s, rating: Number(ratings[s.id]) || 0 }))
     .concat(mine);
+}
+
+export function findShopById(store, id) {
+  if (!id || typeof id !== "string") return { status: "missing", shop: null };
+  const hiddenSet = new Set(Array.isArray(store?.hidden) ? store.hidden : []);
+  const ratings = store?.ratings && typeof store.ratings === "object" ? store.ratings : {};
+  const seed = SEED.find((s) => s.id === id);
+  if (seed) {
+    return {
+      status: hiddenSet.has(seed.id) ? "hidden" : "found",
+      shop: { ...seed, rating: Number(ratings[seed.id]) || 0 },
+    };
+  }
+  const mine = (Array.isArray(store?.mine) ? store.mine : []).find((m) => m.id === id);
+  if (mine) {
+    return { status: "found", shop: mine };
+  }
+  return { status: "missing", shop: null };
 }
 
 export function filterShops(shops, { area = "", type = "", price = "", tags = [], query = "", sort = "area" } = {}) {
@@ -140,7 +214,7 @@ export function validateImportPayload(rawText) {
     return { ok: false, error: "匯入內容必須為文字" };
   }
   if (new TextEncoder().encode(rawText).byteLength > MAX_IMPORT_BYTES) {
-    return { ok: false, error: "備份檔案超過 1 MB 上限" };
+    return { ok: false, error: "備份檔案超過 500 KB 上限" };
   }
 
   let parsed;
@@ -179,7 +253,7 @@ export function validateImportPayload(rawText) {
     const note = typeof item.note === "string" ? item.note.trim().slice(0, 80) : "";
     const rating = Number.isInteger(item.rating) && item.rating >= 0 && item.rating <= 5 ? item.rating : 0;
     const t = typeof item.t === "number" && Number.isFinite(item.t) ? item.t : Date.now();
-    const id = typeof item.id === "string" && /^m[0-9A-Za-z_-]{1,32}$/.test(item.id) ? item.id : `m${t}`;
+    const id = typeof item.id === "string" && /^m[0-9A-Za-z_-]{1,32}$/.test(item.id) ? item.id : newShopId();
     cleanMine.push({
       id,
       name: item.name.trim(),
@@ -195,7 +269,7 @@ export function validateImportPayload(rawText) {
     });
   }
 
-  const cleanRatings = {};
+  const cleanRatings = Object.create(null);
   for (const [k, v] of Object.entries(ratingsRaw)) {
     if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
     if (/^seed[0-9]{1,4}$/.test(k) && Number.isInteger(v) && v >= 0 && v <= 5) {
@@ -209,6 +283,6 @@ export function validateImportPayload(rawText) {
 
   return {
     ok: true,
-    data: { version: 1, mine: cleanMine, ratings: cleanRatings, hidden: cleanHidden },
+    data: { version: SCHEMA_VERSION, mine: cleanMine, ratings: { ...cleanRatings }, hidden: cleanHidden },
   };
 }
