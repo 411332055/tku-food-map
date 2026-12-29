@@ -12,10 +12,10 @@ import {
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=8";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=8";
-import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=8";
-import { loadStore, mutateStore, subscribeStore } from "../store.js?v=8";
+} from "../core.js?v=9";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=9";
+import { initLayout, prefersReducedMotion, syncNavFilterLinks } from "../layout.js?v=9";
+import { loadStore, mutateStore, subscribeStore } from "../store.js?v=9";
 
 const $ = (id) => document.getElementById(id);
 
@@ -167,7 +167,7 @@ function render() {
                 <h3>${esc(x.name)}</h3>
                 <div class="meta">${esc(areaName(x.area))} · ${esc(x.type)}</div>
               </div>
-              ${x.price ? `<span class="price-pill">${esc(x.price)}</span>` : ""}
+              ${x.price ? `<span class="price-pill"${x.priceNote ? ` title="${esc(x.priceNote)}"` : ""}>${esc(x.price)}</span>` : ""}
             </div>
             ${x.note ? `<div class="note">${esc(x.note)}</div>` : ""}
             <div class="tags">${(x.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}<span class="tag src">${esc(srcLabel)}</span></div>

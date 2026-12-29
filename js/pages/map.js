@@ -9,10 +9,10 @@ import {
   filterShops,
   filtersToSearchParams,
   parseFiltersFromSearch,
-} from "../core.js?v=8";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=8";
-import { initLayout } from "../layout.js?v=8";
-import { getTheme, loadStore, subscribeStore, subscribeTheme } from "../store.js?v=8";
+} from "../core.js?v=9";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=9";
+import { initLayout } from "../layout.js?v=9";
+import { getTheme, loadStore, subscribeStore, subscribeTheme } from "../store.js?v=9";
 
 const $ = (id) => document.getElementById(id);
 
@@ -44,6 +44,7 @@ function getGeoJson(shops) {
           area: x.area,
           type: x.type,
           price: x.price || "",
+          priceNote: x.priceNote || "",
           addr: x.addr || "",
           distM: x.distM ?? "",
           note: x.note || "",
@@ -65,6 +66,7 @@ function showShopSheet(props) {
       <div class="badge ${badgeToneClass(props.type)}">${getTypeIcon(props.type)}</div>
       <div style="flex:1;min-width:0">
         <div class="meta">${esc(areaName(props.area))} · ${esc(props.type)}${props.price ? " · " + esc(props.price) : ""}</div>
+        ${props.priceNote ? `<div class="muted" style="font-size:12px;margin-top:4px">${esc(props.priceNote)}</div>` : ""}
         ${props.note ? `<div style="font-size:13px;margin-top:6px;line-height:1.45">${esc(props.note)}</div>` : ""}
       </div>
     </div>

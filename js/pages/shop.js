@@ -5,10 +5,10 @@ import {
   esc,
   findShopById,
   safeReturnUrl,
-} from "../core.js?v=8";
-import { getTypeIcon, getUiIcon } from "../icons.js?v=8";
-import { initLayout } from "../layout.js?v=8";
-import { loadStore, mutateStore, subscribeStore } from "../store.js?v=8";
+} from "../core.js?v=9";
+import { getTypeIcon, getUiIcon } from "../icons.js?v=9";
+import { initLayout } from "../layout.js?v=9";
+import { loadStore, mutateStore, subscribeStore } from "../store.js?v=9";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -84,8 +84,8 @@ function render() {
         </div>
         <div class="muted" style="font-size:11.5px">${
           shop.price
-            ? `已標記為「${esc(shop.price)}」（可點下方「Google 地圖」核對最新價位）。`
-            : "尚未標記價位（OpenStreetMap 不含台灣菜單價格，點下方「Google 地圖」查看後可一鍵記錄）。"
+            ? `${esc(shop.priceNote ? `參考價：${shop.priceNote}` : `已標記為「${shop.price}」`)}${shop.priceSource ? ` · 來源：${esc(shop.priceSource)}` : ""}（仍以現場菜單為準）。`
+            : "尚未取得公開價位資料（不預估未查證價格），點下方「Google 地圖」查看後可一鍵記錄。"
         }</div>
       </div>
 

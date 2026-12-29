@@ -1,4 +1,4 @@
-import { DATA_META, SEED } from "./shops-data.js?v=8";
+import { DATA_META, SEED } from "./shops-data.js?v=9";
 
 export { DATA_META, SEED };
 
@@ -126,17 +126,26 @@ export function safeReturnUrl(rawFrom) {
   return clean ? `${base}?${clean}` : base;
 }
 
+function hydrateSeedShop(s, ratings, prices) {
+  const userPrice = typeof prices[s.id] === "string" && PRICE_SET.has(prices[s.id]) ? prices[s.id] : undefined;
+  const price = userPrice !== undefined ? userPrice : s.price || "";
+  const isCustomPrice = userPrice !== undefined && userPrice !== (s.price || "");
+  return {
+    ...s,
+    rating: Number(ratings[s.id]) || 0,
+    price,
+    priceNote: isCustomPrice ? "" : s.priceNote || "",
+    priceSource: isCustomPrice ? "使用者自行標記" : s.priceSource || "",
+  };
+}
+
 export function allShops(store) {
   const hiddenSet = new Set(Array.isArray(store?.hidden) ? store.hidden : []);
   const ratings = store?.ratings && typeof store.ratings === "object" ? store.ratings : {};
   const prices = store?.prices && typeof store.prices === "object" ? store.prices : {};
   const mine = Array.isArray(store?.mine) ? store.mine : [];
   return SEED.filter((s) => !hiddenSet.has(s.id))
-    .map((s) => ({
-      ...s,
-      rating: Number(ratings[s.id]) || 0,
-      price: typeof prices[s.id] === "string" && PRICE_SET.has(prices[s.id]) ? prices[s.id] : s.price || "",
-    }))
+    .map((s) => hydrateSeedShop(s, ratings, prices))
     .concat(mine);
 }
 
@@ -149,11 +158,7 @@ export function findShopById(store, id) {
   if (seed) {
     return {
       status: hiddenSet.has(seed.id) ? "hidden" : "found",
-      shop: {
-        ...seed,
-        rating: Number(ratings[seed.id]) || 0,
-        price: typeof prices[seed.id] === "string" && PRICE_SET.has(prices[seed.id]) ? prices[seed.id] : seed.price || "",
-      },
+      shop: hydrateSeedShop(seed, ratings, prices),
     };
   }
   const mine = (Array.isArray(store?.mine) ? store.mine : []).find((m) => m.id === id);
